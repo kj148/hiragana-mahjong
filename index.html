@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ひらがな麻雀</title>
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --card: #ffffff;
+      --ink: #222222;
+      --muted: #666666;
+      --accent: #d94e7a;
+      --accent-soft: #fde8ef;
+      --green: #1f7a5c;
+      --green-soft: #e4f3ed;
+      --gold: #c8962e;
+      --border: #e2dcd0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 100%;
+      margin: 0 auto;
+      padding: 8px;
+    }
+
+    button, select, input[type="text"], input[type="number"] {
+      font-family: inherit;
+      font-size: 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      background: var(--card);
+      color: var(--ink);
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    button:active { transform: scale(0.97); }
+
+    /* キャラ切り替えバー */
+    .char-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .char-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 3px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--card);
+      font-size: 10px;
+      line-height: 1.1;
+      overflow: hidden;
+    }
+
+    .char-tab.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .char-tab .mini-avatar {
+      display: flex;
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      min-height: 36px;
+      max-width: 36px;
+      max-height: 36px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .char-tab .mini-avatar img {
+      position: static;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 25%;
+      display: block;
+    }
+
+    .agari-portrait img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 20%;
+    }
+
+    /* 画面いっぱいまで広げる緑の枠線エリア */
+    .stage {
+      width: 100%;
+      background: var(--green-soft);
+      border: 2px solid #b9decb;
+      border-radius: 16px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .mahjong-stage {
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 左右はイラスト幅に合わせ、下側は「5枚の手札」と「選んだ牌を捨てる」の間まで伸ばすピンク枠 */
+    .chara-frame {
+      position: relative;
+      width: fit-content;
+      max-width: 100%;
+      min-height: 495px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #fff;
+      border: 3px solid var(--accent);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      font-size: 84px;
+      cursor: pointer;
+    }
+
+    .chara-frame > img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      display: block;
+      z-index: 1;
+    }
+
+    .pose-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(34, 34, 34, 0.78);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      backdrop-filter: blur(2px);
+      z-index: 3;
+    }
+
+    /* ピンク枠の下部エリアに重ねるセリフ吹き出し */
+    .bubble {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 7px 11px;
+      font-size: 13px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+      backdrop-filter: blur(3px);
+      cursor: default;
+    }
+
+    .speaker-name {
+      font-weight: 800;
+      color: var(--accent);
+      font-size: 12px;
+      margin-bottom: 2px;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 2px;
+    }
+
+    .speech-text {
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 1.35;
+      min-height: 18px;
+    }
+
+    /* ピンク枠の下部エリアに重ねる5枚の手札 */
+    .hand-5 {
+      position: relative;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      width: 100%;
+      cursor: default;
+    }
+
+    .tiles-area {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      min-height: 76px;
+      padding: 12px 8px 10px;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 14px;
+      margin-bottom: 10px;
+    }
+
+    .tile {
+      width: 100%;
+      height: 54px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 2px solid #d4cbb8;
+      box-shadow: 0 3px 0 #c5b9a2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 23px;
+      font-weight: 800;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    .tiles-area .tile {
+      width: 48px;
+      height: 60px;
+      font-size: 25px;
+    }
+
+    .tile.selected {
+      transform: translateY(-5px);
+      border-color: var(--accent);
+      box-shadow: 0 5px 0 #e38ca8;
+    }
+
+    .tile.swap-mark {
+      outline: 3px solid var(--gold);
+    }
+
+    /* 「選んだ牌を捨てる」の両脇に少し小さめの「ツモる🌟」「ロン！」を配置 */
+    .discard-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .side-call-btn {
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 2px solid #222;
+      background: #fffdf7;
+      font-weight: 800;
+      font-size: 12px;
+      line-height: 1.15;
+      white-space: nowrap;
+      box-shadow: 0 2px 0 #222;
+      cursor: pointer;
+    }
+
+    .side-call-tsumo {
+      color: #1f6feb;
+    }
+
+    .side-call-ron {
+      color: #d9265c;
+    }
+
+    .discard-btn-1line {
+      width: 100%;
+      white-space: nowrap;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: none;
+      background: #334155;
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 1.2;
+      cursor: pointer;
+    }
+
+    /* 一番下：短く1行にした山と手札の案内 */
+    .status-line {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 2px 2px 0;
+      white-space: nowrap;
+    }
+
+    .status-line span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* アガリ画面 */
+    .agari-screen {
+      display: none;
+      background: var(--bg);
+    }
+
+    .agari-screen.open { display: block; }
+
+    .agari-top {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: rgba(246, 243, 236, 0.96);
+      padding: 8px 4px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .frame {
+      background: linear-gradient(135deg, #fffdf7, #fff5e1);
+      border: 6px solid var(--gold);
+      border-radius: 18px;
+      padding: 16px 14px;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+      margin-bottom: 12px;
+    }
+
+    .yaku-badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .agari-char {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .agari-portrait {
+      width: 184px;
+      height: 242px;
+      border-radius: 22px;
+      border: 4px solid var(--gold);
+      overflow: hidden;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 72px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+    }
+
+    .word-display {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 4px;
+      margin: 8px 0;
+      min-height: 40px;
+      word-break: break-all;
+    }
+
+    .comment-display {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .agari-editor {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .agari-editor .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .agari-editor input[type="text"] {
+      flex: 1;
+      min-width: 160px;
+    }
+
+    body.ss-mode .char-bar,
+    body.ss-mode .stage,
+    body.ss-mode .agari-editor,
+    body.ss-mode .agari-top .hide-in-ss {
+      display: none !important;
+    }
+
+    body.ss-mode .agari-top {
+      justify-content: flex-end;
+      background: transparent;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- 対局メイン画面 -->
+    <div id="gameScreen">
+      <!-- 5キャラ切り替え -->
+      <div class="char-bar" id="charBar"></div>
+
+      <!-- 画面いっぱいまで広げる緑の枠線エリア -->
+      <div class="stage">
+        <div class="mahjong-stage">
+          <!-- 左右はイラスト幅に合わせ、下側は「5枚の手札」と「選んだ牌を捨てる」の間まで伸ばすピンク枠 -->
+          <div class="chara-frame" id="activeAvatar" title="タップで差分切り替え">
+            <div class="bubble" id="speechBubble" onclick="event.stopPropagation()">
+              <div class="speaker-name" id="activeNameLabel"></div>
+              <div class="speech-text" id="activeSpeech"></div>
+            </div>
+            <div id="handArea" class="hand-5" onclick="event.stopPropagation()"></div>
+          </div>
+
+          <!-- 「選んだ牌を捨てる」の両脇に「ツモる🌟」「ロン！」 -->
+          <div class="discard-row">
+            <button type="button" class="side-call-btn side-call-tsumo" onclick="onTsumoClick()">
+              ツモる🌟
+            </button>
+            <button type="button" class="discard-btn-1line" onclick="onDiscardSelected()">
+              選んだ牌を捨てる
+            </button>
+            <button type="button" class="side-call-btn side-call-ron" onclick="onRonClick()">
+              ロン！
+            </button>
+          </div>
+
+          <!-- 一番下：短く1行にした山と手札の案内 -->
+          <div class="status-line">
+            <span id="wallCount">山：0枚</span>
+            <span id="hintText">タップ選択・2回タップ入替</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- アガリ・スクショ画面 -->
+    <div class="agari-screen" id="agariScreen">
+      <div class="agari-top">
+        <button class="hide-in-ss" onclick="closeAgari()">← 卓に戻る</button>
+        <button onclick="toggleScreenshotMode()">📸 スクショ専用モード</button>
+      </div>
+
+      <div class="frame" id="agariFrame">
+        <div class="yaku-badge" id="yakuBadge">役：ひらめき一発！</div>
+        <div class="agari-char">
+          <div class="agari-portrait" id="agariAvatar"></div>
+          <strong id="agariCharName"></strong>
+        </div>
+        <div class="word-display" id="agariWord"></div>
+        <div class="comment-display" id="agariComment"></div>
+      </div>
+
+      <div class="agari-editor">
+        <div class="row">
+          <input type="text" id="yakuInput" placeholder="役名を入力（例：言葉の錬金術）" oninput="updateAgariPreview()" />
+          <input type="text" id="commentInput" placeholder="ひとことコメントを入力" oninput="updateAgariPreview()" />
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">
+          アガリ画面に出す牌をタップすると表示／非表示を切り替えられます：
+        </div>
+        <div class="tiles-area" id="agariTileToggle"></div>
+        <div style="font-size:12px;color:var(--muted);">
+          ※「スクショ専用モード」を押すとボタンが隠れるので、お使いの端末のスクショ機能でそのまま撮影してください。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const HIRAGANA_POOL = [
+      "あ","い","う","え","お",
+      "か","き","く","け","こ",
+      "さ","し","す","せ","そ",
+      "た","ち","つ","て","と",
+      "な","に","ぬ","ね","の",
+      "は","ひ","ふ","へ","ほ",
+      "ま","み","む","め","も",
+      "や","ゆ","よ",
+      "ら","り","る","れ","ろ",
+      "わ","を","ん",
+      "が","ぎ","ぐ","げ","ご",
+      "ざ","じ","ず","ぜ","ぞ",
+      "だ","ぢ","づ","で","ど",
+      "ば","び","ぶ","べ","ぼ",
+      "ぱ","ぴ","ぷ","ぺ","ぽ",
+      "ゃ","ゅ","ょ","っ","ー"
+    ];
+
+    const POSE_LABELS = {
+      play: "待機",
+      draw: "ツモ",
+      discard: "打牌",
+      swap: "入替",
+      win: "アガリ"
+    };
+
+    const POSE_KEYS = ["play", "draw", "discard", "swap", "win"];
+
+    const DEFAULT_CHARS = [
+      {
+        id: "kijitora",
+        filePrefix: "kiji",
+        defaultName: "きじとらー",
+        name: "きじとらーちゃん",
+        tsumoLine: "『{tile}』をツモったー！(クソデカボイス)",
+        emojiPlay: "😉",
+        emojiWin: "😏",
+        playImg: "kiji_play.jpg",
+        drawImg: "kiji_draw.jpg",
+        discardImg: "kiji_discard.jpg",
+        swapImg: "kiji_swap.jpg",
+        winImg: "kiji_win.jpg",
+        digitMode: "auto",
+        poseCounts: { play: 30, draw: 20, discard: 20, swap: 20, win: 20 },
+        playLines: [
+        "うはははは🌟",
+          "うはははw(クソデカボイス)",
+          "ぶはははははw",
+          "よきよき🌟",
+          "(*´艸｀*)すきぴ",
+          "( ΦωΦ )じっ⋯⋯",
+          "(｢・ω・)｢がおぴ🌟",
+          "くろみっちゃんーーーー！！！🌟🍣",
+          "まじかー！！！(クソデカボイス)",
+          "うそやろ⋯⋯",
+          "(｀･ω･´)ゞﾋﾟｼｯ(クソデカボイス)",
+          "(・ⅹ・）(さーせん)",
+          "ごめんて⋯⋯",
+          "よちもりー！！！(クソデカボイス)",
+          "ぱるるんー！！！(クソデカボイス)",
+          "ゆのみーーん🌟(クソデカボイス)",
+          "うへへ🌟",
+          "うへへ(喜んでいる)",
+          "ぐわぁーーーーw",
+          "おおおおお！！よきよき🌟(クソデカボイス)",
+          "うはははは🌟(クソデカボイス)",
+          "ぶはははははw(喜んでいる)",
+          "( ΦωΦ )じっ⋯⋯(狙ってる)",
+          "うそやろ⋯⋯ぐわぁーーーーw",
+          "まじかー！！うへへ🌟",
+          "くろみっちゃんーーーー！！！(クソデカボイス)🌟🍣",
+          "ぱるるんー！！よきよき🌟",
+          "よちもりー！！(・ⅹ・）(さーせん)",
+          "ゆのみーーん🌟ごめんて⋯⋯",
+          "(｀･ω･´)ゞﾋﾟｼｯ！！うはははは🌟",
+        "きたーーっ！！(クソデカボイス)",
+          "この牌、最高じゃん🌟",
+          "まっすぐいくでーーっ！！",
+          "ちょっと待てよ、これいけるんじゃ？(クソデカボイス)",
+          "にゃーん！！いい流れきてるー！(クソデカボイス)",
+          "気合い入れていくぜーーっ🌟(クソデカボイス)",
+          "うーん、どれを切るーーー？？る！！！！(クソデカボイス)",
+          "おっ、これはチャンス到来ーー！？",
+          "ぶっちぎりでいくでーーっ！！",
+          "わくわくが止まらなーーっい🌟(クソデカボイス)",
+          "どの言葉を作ろうかな！！(クソデカボイス)",
+          "いけいけー、ごーごー(クソデカボイス)",
+          "だっしゃーーオラー🌟(クソデカボイス)",
+          "ぶははははw(クソデカボイス)",
+          "(*´艸｀*)",
+          "ｷｼﾞ(ง ˘ω˘ )วｷｼﾞ🌟",
+          "にゃーーんw(クソデカボイス)"
+        ],
+        winLines: [
+          "ぶははははw",
+          "うははははw(どゃあ)",
+          "勝ったでーーー！！！！(クソデカボイス)",
+          "らぶー🌟",
+          "あんた、背中が煤けているぜ⋯⋯",
+          "( ＇ェ＇)ｃ彡☆))Д´)ﾊﾟｰﾝ"
+        ]
+      },
+      {
+        id: "kuromi",
+        filePrefix: "kuromi",
+        defaultName: "くろみつ",
+        name: "くろみっちゃん",
+        tsumoLine: "『{tile}』をツモったよ！",
+        emojiPlay: "🎀",
+        emojiWin: "😈",
+        playImg: "kuromi_play.jpg",
+        drawImg: "kuromi_draw.jpg",
+        discardImg: "kuromi_discard.jpg",
+        swapImg: "kuromi_swap.jpg",
+        winImg: "kuromi_win.jpg",
+        digitMode: "auto",
+        poseCounts: { play: 30, draw: 20, discard: 20, swap: 20, win: 20 },
+        playLines: [
+        "はい！",
+          "頑張ります！",
+          "ぷぺー",
+          "あはははは",
+          "(*´艸｀*)ないす",
+          "にせみっちゃんってw",
+          "ですです！！",
+          "はーい",
+          "きじにゃー！！！🌟",
+          "うははははw",
+          "かわよ",
+          "わーい",
+          "はい！めっちゃいい感じ！",
+          "頑張ります！最後まであきらめない！",
+          "ぷぺー！ちょっと惜しかったかな？",
+          "あはははは！なんか楽しくなってきたー！",
+          "(*´艸｀*)ないす！！",
+          "にせみっちゃんってw",
+          "ですです！！ほんとにそれー",
+          "はーい！",
+          "きじにゃー！！！🌟",
+          "うははははwそれめっちゃウケるー",
+          "かわよ！",
+          "わーい！うれしいー",
+          "はい！次はこれにしてみよーっと",
+          "頑張ります！！！",
+          "ぷぺー！おなかすいちゃったかも",
+          "あはははは！",
+          "(*´艸｀*)ないす！さすがすぎるー",
+          "にせみっちゃんってw",
+          "ですです！！",
+          "はーい！ちゃんと見てるー！",
+          "きじにゃー！！！🌟ちょっと待ってーー",
+          "うははははw",
+          "かわよ！思わずスクショしたくなるー",
+          "わーい！いい流れきたかもー！！",
+          "はい！えっとねー？",
+          "頑張ります！そろそろ本気だしちゃう？",
+          "ぷぺー！なんでそうなるの〜w",
+          "わーい！かわよすぎぷぺー！",
+          "うん、がんばるます",
+          "えっとーーーー",
+          "ふぁいとー🌟",
+          "うん！",
+          "これかな？",
+          "はーい",
+          "(｢・ω・)｢がおぴ🌟",
+          "お？"
+        ],
+        winLines: [
+          "ひんじゃくぅーーー、ぷぺー！！！",
+          "お前の背中が煤けているぜ、ぷぺー",
+          "ぷぷぷぺーーーー",
+          "うははははwぷぺー",
+          "きじにゃー！！！！！",
+          "へっくしゅん！！！！ぷぺー"
+        ]
+      },
+      {
+        id: "parm",
+        filePrefix: "parm",
+        defaultName: "パルム",
+        name: "PARMちゃん",
+        tsumoLine: "『{tile}』をツモったぜ！",
+        emojiPlay: "😐",
+        emojiWin: "😄",
+        playImg: "parm_play.jpg",
+        drawImg: "parm_draw.jpg",
+        discardImg: "parm_discard.jpg",
+        swapImg: "parm_swap.jpg",
+        winImg: "parm_win.jpg",
+        digitMode: "auto",
+        poseCounts: { play: 30, draw: 20, discard: 20, swap: 20, win: 20 },
+        playLines: [
+        "うわー！まじかー",
+          "ちっ！",
+          "きゃーこれー🌟",
+          "いくよー！",
+          "おっと？！",
+          "にゃー！",
+          "がおぴー！",
+          "プシュ！！缶ビール最高ー🌟",
+          "うわー！まじかー！！これ神引きじゃね？",
+          "ちっ！そこかーい！",
+          "きゃーこれー！めっちゃいい感じー！",
+          "いくよー！止まらないぜー！",
+          "おっと？！急にきたぞー！",
+          "にゃー！もう1本いっちゃおー",
+          "がおぴー！気合い満タンー",
+          "キンキンに冷えた缶ビールぷりーず！",
+          "うわー！まじかー、うっかり飲みすぎそう",
+          "ちっ！あと1枚だったのにー！",
+          "きゃーこれー！！　ほら見て見てー！",
+          "いくよー！ノリノリでいこうぜー！",
+          "おっと？！手がすべったかも？！",
+          "にゃー！おつまみくれー！！",
+          "負けられない戦い！",
+          "缶ビール追加ー！ぷしゅーっとね！",
+          "うわー！まじかー、最高すぎるー！",
+          "ちっ！ちょっと惜しかったー！",
+          "きゃーこれー！！！テンション上がるー！",
+          "一発逆転いっくぞー！",
+          "おっと？！ナイスきたー！",
+          "にゃー！！缶ビールおかわりー🌟",
+          "おおー、いい感じー",
+          "ん？これは⋯⋯！！",
+          "缶ビール追加ー",
+          "もう2本、なま追加でー",
+          "缶ビールー！！あと2本ー！！！",
+          "もー飲むしかない！！！",
+          "っしゃ！！！",
+          "お！いい感じー！！"
+        ],
+        winLines: [
+          "やったぁ",
+          "よっしゃ！！",
+          "うふふふふ",
+          "かちーー！",
+          "うむうむ"
+        ]
+      },
+      {
+        id: "yoshimori",
+        filePrefix: "yoshimori",
+        defaultName: "よしもり",
+        name: "よしもりちゃん",
+        tsumoLine: "『{tile}』をツモ！！！",
+        emojiPlay: "🕊️",
+        emojiWin: "🥔",
+        playImg: "yoshimori_play.jpg",
+        drawImg: "yoshimori_draw.jpg",
+        discardImg: "yoshimori_discard.jpg",
+        swapImg: "yoshimori_swap.jpg",
+        winImg: "yoshimori_win.jpg",
+        digitMode: "auto",
+        poseCounts: { play: 30, draw: 20, discard: 20, swap: 20, win: 20 },
+        playLines: [
+        "疲れたよー",
+          "ビールくれー！",
+          "⋯⋯もう、飲んでいい？",
+          "えだまめー！！！！！",
+          "あれれ、なんか、きーちゃんが5人いる⋯⋯",
+          "っぷはー！！このために生きてるーーー！！！",
+          "あはははw",
+          "はい、追加追加(プシュ！)",
+          "おお、いいね！(プシュ！)",
+          "惜しいなーー(プシュ！)",
+          "缶ビール！！(プシュ！)",
+          "ひまだねーー(プシュ！)",
+          "今日も定時目指してがんばるよ〜(プシュ！)",
+          "あれ？さっきから同じ牌見てない？(プシュ！)",
+          "えだまめー！！！！！塩気がきいてる〜🌟",
+          "疲れたよー⋯⋯もう仕事終わったことにしよ？",
+          "⋯⋯もう、飲んでいい？時計見たよ？",
+          "っぷはー！！このために生きてるーーー！！！(プシュ！)",
+          "あれれ、なんか、きーちゃんが5人いる⋯⋯まぼろしかな？",
+          "はい、追加追加(プシュ！)",
+          "おお、いいね！(プシュ！)",
+          "惜しいなーー(プシュ！)w",
+          "缶ビール！！(プシュ！)",
+          "ひまだねーー(プシュ！)",
+          "あはははwシマエナガなのに残業気分だよ！",
+          "ビールくれー！おつかれさまの1杯〜🌟",
+          "えだまめー！！！！！むきむき止まらないw",
+          "疲れたよー⋯⋯羽が重たいよ〜",
+          "⋯⋯もう、飲んでいい？(プシュ！)",
+          "っぷはー！！このために生きてるーーー！！！",
+          "あれれ、なんか、きーちゃんが5人いる⋯⋯増えすぎw",
+          "はい、追加追加(プシュ！)",
+          "おお、いいね！(プシュ！)",
+          "惜しいなーー(プシュ！)",
+          "缶ビール！！(プシュ！)",
+          "ひまだねーー(プシュ！)まったりタイム〜",
+          "あはははw働く妖精はつらいよ〜",
+          "ビールくれー！えだまめもセットで！！！！！",
+          "⋯⋯もう、飲んでいい？(プシュ！)飲んじゃった〜",
+          "っぷはー！！このために生きてるーーー！！！あはははw",
+          "よろしくお願いします",
+          "ふわっと面白い言葉が浮かびそう！",
+          "やるよー！",
+          "うふふふふ",
+          "yosimoriいきまーす！！"
+        ],
+        winLines: [
+          "ふふふ、まだまだだね☆",
+          "もういっぱい飲んじゃおーっと",
+          "まだまだいけるよね？",
+          "ざんねん⋯⋯"
+        ]
+      },
+      {
+        id: "yunomi",
+        filePrefix: "yunomi",
+        defaultName: "ゆのみ",
+        name: "ゆのみちゃん",
+        tsumoLine: "『{tile}』をツモったわ",
+        emojiPlay: "🧝‍♀️",
+        emojiWin: "✨",
+        playImg: "yunomi_play.jpg",
+        drawImg: "yunomi_draw.jpg",
+        discardImg: "yunomi_discard.jpg",
+        swapImg: "yunomi_swap.jpg",
+        winImg: "yunomi_win.jpg",
+        digitMode: "auto",
+        poseCounts: { play: 30, draw: 20, discard: 20, swap: 20, win: 20 },
+        playLines: [
+        "⋯⋯なぜここにパンツが？",
+          "じっ⋯⋯(ゴミを見るような目)",
+          "これね",
+          "ふふ⋯⋯",
+          "え？",
+          "ああっ！",
+          "うそ⋯⋯",
+          "きゃー⋯⋯",
+          "っくしゅん",
+          "お紅茶をお持ちいたしましたわ",
+          "⋯⋯またですか？",
+          "ふふ⋯⋯おかしな手並みですこと",
+          "これね、悪くありませんわ",
+          "じっ⋯⋯(静かに見守っている)",
+          "え？この牌でよろしいのかしら⋯⋯？",
+          "ああっ！お紅茶がこぼれそうですわ",
+          "うそ⋯⋯そんな手があるなんて",
+          "きゃー⋯⋯お許しくださいませ",
+          "っくしゅん⋯⋯王城の夜は少し冷えますわね",
+          "⋯⋯なぜここにパンツが？",
+          "じっ⋯⋯(ゴミを見るような目)",
+          "ふふ⋯⋯意外と可愛いところがおありで",
+          "これね、わたくしの読みどおりですわ",
+          "え？今、何かおっしゃいましたか？",
+          "ああっ！また手が滑って⋯⋯",
+          "うそ⋯⋯信じられませんわ",
+          "きゃー⋯⋯驚かせないでくださいませ",
+          "っくしゅん⋯⋯失礼いたしましたわ",
+          "ふふ⋯⋯お茶の時間もそろそろですわね",
+          "⋯⋯なぜここにパンツが？⋯⋯片付けておきますわね",
+          "いらっしゃいませ",
+          "おかえりなさいませ",
+          "はぁ、またですか？(ゴミを見るような目)",
+          "うふふふふ",
+          "これかしら？"
+        ],
+        winLines: [
+          "あらあら、こんなものですか？",
+          "⋯⋯(ゴミを見るような目)",
+          "はぁ⋯⋯(ため息)",
+          "勝ちですわ",
+          "うふふふ🌟",
+          "ありがとうごさいます🌟"
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "hiragana_mahjong_chars_v10";
+    const HAND_SIZE = 5;
+
+    let chars = loadChars();
+    let activeCharIdx = 0;
+    let currentPose = "play";
+    let wall = [];
+    let hand = [];
+    let selectedIdx = null;
+    let swapFirstIdx = null;
+    let agariTiles = [];
+
+    const lastPoseSrcMap = {};
+    const missingSrcSet = new Set();
+    const confirmedSrcMap = {};
+    const preloadedSrcSet = new Set();
+
+    function loadChars() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_CHARS);
+        const parsed = JSON.parse(raw);
+        return DEFAULT_CHARS.map((def, i) => {
+          const saved = parsed[i] || {};
+          return {
+            ...def,
+            ...saved,
+            tsumoLine: saved.tsumoLine || def.tsumoLine,
+            poseCounts: {
+              ...def.poseCounts,
+              ...(saved.poseCounts || {})
+            }
+          };
+        });
+      } catch {
+        return structuredClone(DEFAULT_CHARS);
+      }
+    }
+
+    function createWall() {
+      const list = [];
+      HIRAGANA_POOL.forEach((ch) => {
+        list.push(ch, ch);
+      });
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      return list;
+    }
+
+    function resetGame() {
+      wall = createWall();
+      hand = wall.splice(0, HAND_SIZE);
+      selectedIdx = null;
+      swapFirstIdx = null;
+      currentPose = "play";
+      pickNextPlayImage(chars[activeCharIdx]);
+      setSpeech("play");
+      renderAll();
+      preloadCharacterImages(chars[activeCharIdx]);
+      preloadAllTabThumbnails();
+    }
+
+    function selectChar(idx) {
+      activeCharIdx = idx;
+      currentPose = "play";
+      pickNextPlayImage(chars[activeCharIdx]);
+      setSpeech("play");
+      renderAll();
+      preloadCharacterImages(chars[activeCharIdx]);
+    }
+
+    function setSpeech(mode, customLine = "") {
+      const c = chars[activeCharIdx];
+      const pool = mode === "win" ? c.winLines : c.playLines;
+      const line = customLine || pool[Math.floor(Math.random() * pool.length)];
+      document.getElementById("activeNameLabel").textContent = c.name;
+      document.getElementById("activeSpeech").textContent = line;
+    }
+
+    function formatNumberedNames(basePrefix, num, digitMode) {
+      const n2 = String(num).padStart(2, "0");
+      const n3 = String(num).padStart(3, "0");
+      if (digitMode === "2") return [`${basePrefix}${n2}.jpg`];
+      if (digitMode === "3") return [`${basePrefix}${n3}.jpg`];
+      return n2 === n3 ? [`${basePrefix}${n2}.jpg`] : [`${basePrefix}${n2}.jpg`, `${basePrefix}${n3}.jpg`];
+    }
+
+    function getConfirmedList(charObj, pose) {
+      const key = `${charObj.id}_${pose}`;
+      if (!confirmedSrcMap[key]) confirmedSrcMap[key] = [];
+      return confirmedSrcMap[key].filter((src) => !missingSrcSet.has(src));
+    }
+
+    function markConfirmedSrc(charObj, pose, src) {
+      if (!src || missingSrcSet.has(src)) return;
+      const key = `${charObj.id}_${pose}`;
+      if (!confirmedSrcMap[key]) confirmedSrcMap[key] = [];
+      if (!confirmedSrcMap[key].includes(src)) {
+        confirmedSrcMap[key].push(src);
+      }
+    }
+
+    function buildPoseCandidates(charObj, pose) {
+      const list = [];
+      const addIfValid = (src) => {
+        if (src && !missingSrcSet.has(src) && !list.includes(src)) {
+          list.push(src);
+        }
+      };
+
+      for (const s of getConfirmedList(charObj, pose)) {
+        addIfValid(s);
+      }
+
+      const customArr = charObj.customPoseImgs && Array.isArray(charObj.customPoseImgs[pose])
+        ? charObj.customPoseImgs[pose]
+        : [];
+      for (const item of customArr) {
+        addIfValid(item);
+      }
+
+      const prefix = (charObj.filePrefix || charObj.id || "").trim();
+      const maxCount = Math.max(0, Math.min(200, Number((charObj.poseCounts && charObj.poseCounts[pose]) ?? 20)));
+      const digitMode = charObj.digitMode || "auto";
+
+      if (prefix && maxCount > 0) {
+        const posePrefix = `${prefix}_${pose}_`;
+        for (let i = 1; i <= maxCount; i++) {
+          const names = formatNumberedNames(posePrefix, i, digitMode);
+          for (const fname of names) {
+            addIfValid(fname);
+          }
+        }
+      }
+
+      addIfValid(charObj[`${pose}Img`]);
+
+      return list;
+    }
+
+    function pickNextPoseImage(charObj, pose) {
+      const confirmed = getConfirmedList(charObj, pose);
+      const pool = confirmed.length > 0 ? confirmed : buildPoseCandidates(charObj, pose);
+      if (!pool.length) return "";
+
+      const key = `${charObj.id}_${pose}`;
+      const prev = lastPoseSrcMap[key] || "";
+      if (pool.length === 1) {
+        lastPoseSrcMap[key] = pool[0];
+        if (!charObj.currentPoseSrc) charObj.currentPoseSrc = {};
+        charObj.currentPoseSrc[pose] = pool[0];
+        return pool[0];
+      }
+
+      let idx = Math.floor(Math.random() * pool.length);
+      if (pool[idx] === prev) {
+        idx = (idx + 1) % pool.length;
+      }
+      const chosen = pool[idx];
+      lastPoseSrcMap[key] = chosen;
+      if (!charObj.currentPoseSrc) charObj.currentPoseSrc = {};
+      charObj.currentPoseSrc[pose] = chosen;
+      return chosen;
+    }
+
+    function pickNextPlayImage(charObj) {
+      return pickNextPoseImage(charObj, "play");
+    }
+
+    function preloadSingleImage(src, onSuccess) {
+      if (!src || missingSrcSet.has(src)) return;
+      if (preloadedSrcSet.has(src)) {
+        if (onSuccess) onSuccess(src);
+        return;
+      }
+      const probe = new Image();
+      probe.decoding = "async";
+      probe.onload = () => {
+        preloadedSrcSet.add(src);
+        if (onSuccess) onSuccess(src);
+      };
+      probe.onerror = () => {
+        if (!src.startsWith("data:")) {
+          missingSrcSet.add(src);
+        }
+      };
+      probe.src = src;
+    }
+
+    function preloadCharacterImages(charObj) {
+      if (!charObj) return;
+      const priorityPoses = ["play", "win", "draw", "discard", "swap"];
+      priorityPoses.forEach((pose, pIdx) => {
+        const candidates = buildPoseCandidates(charObj, pose);
+        const sliceLimit = pIdx < 2 ? 8 : 4;
+        candidates.slice(0, sliceLimit).forEach((src) => {
+          preloadSingleImage(src, (loadedSrc) => {
+            markConfirmedSrc(charObj, pose, loadedSrc);
+          });
+        });
+      });
+    }
+
+    function preloadAllTabThumbnails() {
+      chars.forEach((c) => {
+        const firstPlay = buildPoseCandidates(c, "play")[0] || c.playImg;
+        preloadSingleImage(firstPlay, (loadedSrc) => {
+          markConfirmedSrc(c, "play", loadedSrc);
+        });
+      });
+    }
+
+    function syncFrameWidthToImage(container, imgEl) {
+      if (!imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return;
+      const ratio = imgEl.naturalWidth / imgEl.naturalHeight;
+      const targetHeight = Math.max(container.clientHeight || 495, 495);
+      const computedWidth = Math.round(targetHeight * ratio);
+      const maxAllowed = container.parentElement ? container.parentElement.clientWidth : window.innerWidth - 36;
+      const clampedWidth = Math.max(220, Math.min(computedWidth, maxAllowed));
+      container.style.width = `${clampedWidth}px`;
+    }
+
+    function renderAvatarElement(container, charObj, pose, showBadge = false) {
+      const candidates = [];
+      const seen = new Set();
+
+      const addUnique = (src) => {
+        if (src && !missingSrcSet.has(src) && !seen.has(src)) {
+          seen.add(src);
+          candidates.push(src);
+        }
+      };
+
+      const currentChosen = charObj.currentPoseSrc && charObj.currentPoseSrc[pose];
+      addUnique(currentChosen);
+
+      const posePool = buildPoseCandidates(charObj, pose);
+      for (const s of posePool) {
+        addUnique(s);
+      }
+
+      if (pose !== "play") {
+        if (charObj.currentPoseSrc && charObj.currentPoseSrc.play) {
+          addUnique(charObj.currentPoseSrc.play);
+        }
+        for (const s of buildPoseCandidates(charObj, "play")) {
+          addUnique(s);
+        }
+      }
+
+      const fallbackEmoji = pose === "win" ? charObj.emojiWin : charObj.emojiPlay;
+
+      const bubbleEl = container.querySelector("#speechBubble");
+      const handEl = container.querySelector("#handArea");
+      if (bubbleEl) bubbleEl.remove();
+      if (handEl) handEl.remove();
+
+      container.innerHTML = "";
+      container.style.width = "";
+
+      if (candidates.length > 0) {
+        let attempt = 0;
+        const img = document.createElement("img");
+        img.decoding = "async";
+        img.src = candidates[0];
+        img.alt = charObj.name;
+        img.onerror = () => {
+          const failedSrc = candidates[attempt];
+          if (failedSrc && !failedSrc.startsWith("data:")) {
+            missingSrcSet.add(failedSrc);
+          }
+          attempt++;
+          if (attempt < candidates.length) {
+            img.src = candidates[attempt];
+          } else {
+            img.remove();
+            const emojiSpan = document.createElement("span");
+            emojiSpan.textContent = fallbackEmoji;
+            container.prepend(emojiSpan);
+            if (showBadge) appendBadge(container, pose);
+          }
+        };
+        img.onload = () => {
+          const loadedSrc = candidates[attempt];
+          preloadedSrcSet.add(loadedSrc);
+          markConfirmedSrc(charObj, pose, loadedSrc);
+          if (!charObj.currentPoseSrc) charObj.currentPoseSrc = {};
+          charObj.currentPoseSrc[pose] = loadedSrc;
+          lastPoseSrcMap[`${charObj.id}_${pose}`] = loadedSrc;
+          if (container.classList.contains("chara-frame")) {
+            syncFrameWidthToImage(container, img);
+          }
+        };
+        container.appendChild(img);
+      } else {
+        const emojiSpan = document.createElement("span");
+        emojiSpan.textContent = fallbackEmoji;
+        container.appendChild(emojiSpan);
+      }
+
+      if (showBadge) {
+        appendBadge(container, pose);
+      }
+      if (bubbleEl) container.appendChild(bubbleEl);
+      if (handEl) container.appendChild(handEl);
+    }
+
+    function appendBadge(container, pose) {
+      const badge = document.createElement("span");
+      badge.className = "pose-badge";
+      badge.textContent = POSE_LABELS[pose] || "待機";
+      container.appendChild(badge);
+    }
+
+    function renderCharBar() {
+      const bar = document.getElementById("charBar");
+      bar.innerHTML = "";
+      chars.forEach((c, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "char-tab" + (idx === activeCharIdx ? " active" : "");
+        btn.onclick = () => selectChar(idx);
+
+        const av = document.createElement("div");
+        av.className = "mini-avatar";
+        renderAvatarElement(av, c, "play", false);
+
+        const nm = document.createElement("span");
+        nm.style.whiteSpace = "nowrap";
+        nm.style.overflow = "hidden";
+        nm.style.textOverflow = "ellipsis";
+        nm.textContent = c.defaultName || c.name;
+
+        btn.appendChild(av);
+        btn.appendChild(nm);
+        bar.appendChild(btn);
+      });
+    }
+
+    function onTileClick(idx) {
+      if (swapFirstIdx === null) {
+        if (selectedIdx === idx) {
+          swapFirstIdx = idx;
+          selectedIdx = idx;
+        } else {
+          selectedIdx = idx;
+        }
+      } else if (swapFirstIdx === idx) {
+        swapFirstIdx = null;
+      } else {
+        [hand[swapFirstIdx], hand[idx]] = [hand[idx], hand[swapFirstIdx]];
+        selectedIdx = idx;
+        swapFirstIdx = null;
+        currentPose = "swap";
+        pickNextPoseImage(chars[activeCharIdx], "swap");
+        setSpeech("play");
+        renderAvatarElement(document.getElementById("activeAvatar"), chars[activeCharIdx], currentPose, true);
+      }
+      renderHand();
+    }
+
+    function drawOneTileFromWall() {
+      if (wall.length === 0) {
+        wall = createWall();
+      }
+      const next = wall.pop();
+      hand.push(next);
+      selectedIdx = hand.length - 1;
+      swapFirstIdx = null;
+      currentPose = "draw";
+      pickNextPoseImage(chars[activeCharIdx], "draw");
+      const c = chars[activeCharIdx];
+      const template = c.tsumoLine || "『{tile}』をツモったよ！";
+      setSpeech("play", template.replace("{tile}", next));
+      renderAll();
+    }
+
+    function discardSelected() {
+      if (selectedIdx === null || !hand[selectedIdx]) return;
+      hand.splice(selectedIdx, 1);
+      selectedIdx = null;
+      swapFirstIdx = null;
+      currentPose = "discard";
+      pickNextPoseImage(chars[activeCharIdx], "discard");
+      setSpeech("play");
+      renderAll();
+    }
+
+    function onDiscardSelected() {
+      discardSelected();
+    }
+
+    function onTsumoClick() {
+      drawOneTileFromWall();
+    }
+
+    function onRonClick() {
+      setSpeech("play", "ロン！！");
+      openAgari("ロン！ひらめき完成");
+    }
+
+    function openAgari(defaultYaku = "ひらめき完成！") {
+      const c = chars[activeCharIdx];
+      pickNextPoseImage(c, "win");
+      agariTiles = hand.map((ch) => ({ ch, visible: true }));
+      document.getElementById("yakuInput").value = defaultYaku;
+      const randomWinLine = c.winLines[Math.floor(Math.random() * c.winLines.length)];
+      document.getElementById("commentInput").value = randomWinLine;
+
+      document.getElementById("gameScreen").style.display = "none";
+      document.getElementById("agariScreen").classList.add("open");
+      updateAgariPreview();
+      window.scrollTo(0, 0);
+    }
+
+    function closeAgari() {
+      document.body.classList.remove("ss-mode");
+      document.getElementById("agariScreen").classList.remove("open");
+      document.getElementById("gameScreen").style.display = "block";
+      currentPose = "play";
+      pickNextPlayImage(chars[activeCharIdx]);
+      renderAll();
+    }
+
+    function toggleScreenshotMode() {
+      document.body.classList.toggle("ss-mode");
+    }
+
+    function updateAgariPreview() {
+      const c = chars[activeCharIdx];
+      const yakuText = document.getElementById("yakuInput").value.trim() || "役あり！";
+      const commentText = document.getElementById("commentInput").value.trim();
+
+      document.getElementById("yakuBadge").textContent = "役：" + yakuText;
+      document.getElementById("agariCharName").textContent = c.name;
+      renderAvatarElement(document.getElementById("agariAvatar"), c, "win", false);
+
+      const shown = agariTiles.filter((t) => t.visible).map((t) => t.ch);
+      document.getElementById("agariWord").textContent = shown.join("") || "（牌を選択中）";
+      document.getElementById("agariComment").textContent = commentText;
+
+      const toggleBox = document.getElementById("agariTileToggle");
+      toggleBox.innerHTML = "";
+      agariTiles.forEach((item, i) => {
+        const t = document.createElement("div");
+        t.className = "tile";
+        t.style.opacity = item.visible ? "1" : "0.35";
+        t.textContent = item.ch;
+        t.onclick = () => {
+          agariTiles[i].visible = !agariTiles[i].visible;
+          updateAgariPreview();
+        };
+        toggleBox.appendChild(t);
+      });
+    }
+
+    function renderHand() {
+      const box = document.getElementById("handArea");
+      box.innerHTML = "";
+      hand.forEach((ch, idx) => {
+        const el = document.createElement("div");
+        el.className = "tile";
+        if (idx === selectedIdx) el.classList.add("selected");
+        if (idx === swapFirstIdx) el.classList.add("swap-mark");
+        el.textContent = ch;
+        el.onclick = () => onTileClick(idx);
+        box.appendChild(el);
+      });
+    }
+
+    document.getElementById("activeAvatar").onclick = () => {
+      pickNextPoseImage(chars[activeCharIdx], currentPose);
+      setSpeech("play");
+      renderAvatarElement(document.getElementById("activeAvatar"), chars[activeCharIdx], currentPose, true);
+    };
+
+    function renderAll() {
+      renderCharBar();
+      renderAvatarElement(document.getElementById("activeAvatar"), chars[activeCharIdx], currentPose, true);
+      document.getElementById("wallCount").textContent = `山：${wall.length}枚`;
+      renderHand();
+    }
+
+    resetGame();
+  </script>
+</body>
+</html>
