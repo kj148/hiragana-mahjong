@@ -562,9 +562,9 @@
         swapImg: "kiji_swap.jpg",
         winImg: "kiji_win.jpg",
         digitMode: "auto",
-        poseCounts: { play: 30, draw: 20, discard: 20, swap: 20, win: 20 },
+        poseCounts: { play: 200, draw: 200, discard: 200, swap: 200, win: 200 },
         playLines: [
-        "うはははは🌟",
+          "うはははは🌟",
           "うはははw(クソデカボイス)",
           "ぶはははははw",
           "よきよき🌟",
@@ -594,7 +594,7 @@
           "よちもりー！！(・ⅹ・）(さーせん)",
           "ゆのみーーん🌟ごめんて⋯⋯",
           "(｀･ω･´)ゞﾋﾟｼｯ！！うはははは🌟",
-        "きたーーっ！！(クソデカボイス)",
+          "きたーーっ！！(クソデカボイス)",
           "この牌、最高じゃん🌟",
           "まっすぐいくでーーっ！！",
           "ちょっと待てよ、これいけるんじゃ？(クソデカボイス)",
@@ -635,9 +635,9 @@
         swapImg: "kuromi_swap.jpg",
         winImg: "kuromi_win.jpg",
         digitMode: "auto",
-        poseCounts: { play: 30, draw: 20, discard: 20, swap: 20, win: 20 },
+        poseCounts: { play: 200, draw: 200, discard: 200, swap: 200, win: 200 },
         playLines: [
-        "はい！",
+          "はい！",
           "頑張ります！",
           "ぷぺー",
           "あはははは",
@@ -709,9 +709,9 @@
         swapImg: "parm_swap.jpg",
         winImg: "parm_win.jpg",
         digitMode: "auto",
-        poseCounts: { play: 30, draw: 20, discard: 20, swap: 20, win: 20 },
+        poseCounts: { play: 200, draw: 200, discard: 200, swap: 200, win: 200 },
         playLines: [
-        "うわー！まじかー",
+          "うわー！まじかー",
           "ちっ！",
           "きゃーこれー🌟",
           "いくよー！",
@@ -772,9 +772,9 @@
         swapImg: "yoshimori_swap.jpg",
         winImg: "yoshimori_win.jpg",
         digitMode: "auto",
-        poseCounts: { play: 30, draw: 20, discard: 20, swap: 20, win: 20 },
+        poseCounts: { play: 200, draw: 200, discard: 200, swap: 200, win: 200 },
         playLines: [
-        "疲れたよー",
+          "疲れたよー",
           "ビールくれー！",
           "⋯⋯もう、飲んでいい？",
           "えだまめー！！！！！",
@@ -841,9 +841,9 @@
         swapImg: "yunomi_swap.jpg",
         winImg: "yunomi_win.jpg",
         digitMode: "auto",
-        poseCounts: { play: 30, draw: 20, discard: 20, swap: 20, win: 20 },
+        poseCounts: { play: 200, draw: 200, discard: 200, swap: 200, win: 200 },
         playLines: [
-        "⋯⋯なぜここにパンツが？",
+          "⋯⋯なぜここにパンツが？",
           "じっ⋯⋯(ゴミを見るような目)",
           "これね",
           "ふふ⋯⋯",
@@ -890,7 +890,7 @@
       }
     ];
 
-    const STORAGE_KEY = "hiragana_mahjong_chars_v10";
+    const STORAGE_KEY = "hiragana_mahjong_chars_v12";
     const HAND_SIZE = 5;
 
     let chars = loadChars();
@@ -902,7 +902,7 @@
     let swapFirstIdx = null;
     let agariTiles = [];
 
-    const lastPoseSrcMap = {};
+    const poseQueueMap = {};
     const missingSrcSet = new Set();
     const confirmedSrcMap = {};
     const preloadedSrcSet = new Set();
@@ -939,6 +939,15 @@
         [list[i], list[j]] = [list[j], list[i]];
       }
       return list;
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
     }
 
     function resetGame() {
@@ -1002,10 +1011,6 @@
         }
       };
 
-      for (const s of getConfirmedList(charObj, pose)) {
-        addIfValid(s);
-      }
-
       const customArr = charObj.customPoseImgs && Array.isArray(charObj.customPoseImgs[pose])
         ? charObj.customPoseImgs[pose]
         : [];
@@ -1014,7 +1019,10 @@
       }
 
       const prefix = (charObj.filePrefix || charObj.id || "").trim();
-      const maxCount = Math.max(0, Math.min(200, Number((charObj.poseCounts && charObj.poseCounts[pose]) ?? 20)));
+      const maxCount = Math.max(
+        0,
+        Math.min(5000, Number((charObj.poseCounts && charObj.poseCounts[pose]) ?? 200))
+      );
       const digitMode = charObj.digitMode || "auto";
 
       if (prefix && maxCount > 0) {
@@ -1032,26 +1040,55 @@
       return list;
     }
 
-    function pickNextPoseImage(charObj, pose) {
-      const confirmed = getConfirmedList(charObj, pose);
-      const pool = confirmed.length > 0 ? confirmed : buildPoseCandidates(charObj, pose);
-      if (!pool.length) return "";
-
+    function getOrBuildPoseQueue(charObj, pose) {
       const key = `${charObj.id}_${pose}`;
-      const prev = lastPoseSrcMap[key] || "";
-      if (pool.length === 1) {
-        lastPoseSrcMap[key] = pool[0];
-        if (!charObj.currentPoseSrc) charObj.currentPoseSrc = {};
-        charObj.currentPoseSrc[pose] = pool[0];
-        return pool[0];
+      const basePool = buildPoseCandidates(charObj, pose).filter((src) => !missingSrcSet.has(src));
+
+      if (!poseQueueMap[key]) {
+        poseQueueMap[key] = shuffleArray(basePool);
+      } else {
+        const validSet = new Set(basePool);
+        poseQueueMap[key] = poseQueueMap[key].filter((src) => validSet.has(src));
+
+        const existingSet = new Set(poseQueueMap[key]);
+        const newlyAdded = basePool.filter((src) => !existingSet.has(src));
+        if (newlyAdded.length > 0) {
+          poseQueueMap[key].push(...shuffleArray(newlyAdded));
+        }
+
+        if (poseQueueMap[key].length === 0 && basePool.length > 0) {
+          poseQueueMap[key] = shuffleArray(basePool);
+        }
       }
 
-      let idx = Math.floor(Math.random() * pool.length);
-      if (pool[idx] === prev) {
-        idx = (idx + 1) % pool.length;
+      return poseQueueMap[key];
+    }
+
+    function rotateUsedSrcToBack(charObj, pose, usedSrc) {
+      if (!usedSrc || missingSrcSet.has(usedSrc)) return;
+      const key = `${charObj.id}_${pose}`;
+      const queue = getOrBuildPoseQueue(charObj, pose);
+      const filtered = queue.filter((src) => src !== usedSrc);
+      filtered.push(usedSrc);
+      poseQueueMap[key] = filtered;
+    }
+
+    function removeMissingSrcFromQueue(charObj, pose, badSrc) {
+      if (!badSrc) return;
+      missingSrcSet.add(badSrc);
+      const key = `${charObj.id}_${pose}`;
+      if (poseQueueMap[key]) {
+        poseQueueMap[key] = poseQueueMap[key].filter((src) => src !== badSrc);
       }
-      const chosen = pool[idx];
-      lastPoseSrcMap[key] = chosen;
+    }
+
+    function pickNextPoseImage(charObj, pose) {
+      const queue = getOrBuildPoseQueue(charObj, pose);
+      if (!queue.length) return "";
+
+      const chosen = queue.shift();
+      queue.push(chosen);
+
       if (!charObj.currentPoseSrc) charObj.currentPoseSrc = {};
       charObj.currentPoseSrc[pose] = chosen;
       return chosen;
@@ -1085,8 +1122,8 @@
       if (!charObj) return;
       const priorityPoses = ["play", "win", "draw", "discard", "swap"];
       priorityPoses.forEach((pose, pIdx) => {
-        const candidates = buildPoseCandidates(charObj, pose);
-        const sliceLimit = pIdx < 2 ? 8 : 4;
+        const candidates = getOrBuildPoseQueue(charObj, pose);
+        const sliceLimit = pIdx < 2 ? 3 : 1;
         candidates.slice(0, sliceLimit).forEach((src) => {
           preloadSingleImage(src, (loadedSrc) => {
             markConfirmedSrc(charObj, pose, loadedSrc);
@@ -1097,7 +1134,7 @@
 
     function preloadAllTabThumbnails() {
       chars.forEach((c) => {
-        const firstPlay = buildPoseCandidates(c, "play")[0] || c.playImg;
+        const firstPlay = getOrBuildPoseQueue(c, "play")[0] || c.playImg;
         preloadSingleImage(firstPlay, (loadedSrc) => {
           markConfirmedSrc(c, "play", loadedSrc);
         });
@@ -1128,8 +1165,7 @@
       const currentChosen = charObj.currentPoseSrc && charObj.currentPoseSrc[pose];
       addUnique(currentChosen);
 
-      const posePool = buildPoseCandidates(charObj, pose);
-      for (const s of posePool) {
+      for (const s of getOrBuildPoseQueue(charObj, pose)) {
         addUnique(s);
       }
 
@@ -1137,7 +1173,7 @@
         if (charObj.currentPoseSrc && charObj.currentPoseSrc.play) {
           addUnique(charObj.currentPoseSrc.play);
         }
-        for (const s of buildPoseCandidates(charObj, "play")) {
+        for (const s of getOrBuildPoseQueue(charObj, "play")) {
           addUnique(s);
         }
       }
@@ -1161,7 +1197,7 @@
         img.onerror = () => {
           const failedSrc = candidates[attempt];
           if (failedSrc && !failedSrc.startsWith("data:")) {
-            missingSrcSet.add(failedSrc);
+            removeMissingSrcFromQueue(charObj, pose, failedSrc);
           }
           attempt++;
           if (attempt < candidates.length) {
@@ -1180,7 +1216,7 @@
           markConfirmedSrc(charObj, pose, loadedSrc);
           if (!charObj.currentPoseSrc) charObj.currentPoseSrc = {};
           charObj.currentPoseSrc[pose] = loadedSrc;
-          lastPoseSrcMap[`${charObj.id}_${pose}`] = loadedSrc;
+          rotateUsedSrcToBack(charObj, pose, loadedSrc);
           if (container.classList.contains("chara-frame")) {
             syncFrameWidthToImage(container, img);
           }
