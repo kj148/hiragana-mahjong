@@ -64,11 +64,11 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 8px;
       background: var(--green-soft);
       border: 2px solid #b9decb;
       border-radius: 18px;
-      padding: 14px 12px 18px;
+      padding: 12px 10px 18px;
       min-height: calc(100vh - 16px);
       text-align: center;
       overflow: hidden;
@@ -78,14 +78,14 @@
       display: none;
     }
 
-    /* 弓なり「ひらがなまーじゃん」SVG */
+    /* 大きくなった弓なり「ひらがなまーじゃん」SVG */
     .title-arc-wrap {
-      width: min(100%, 400px);
-      height: 82px;
+      width: min(100%, 440px);
+      height: 136px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: -10px;
+      margin-bottom: -14px;
     }
 
     .title-arc-svg {
@@ -95,11 +95,11 @@
     }
 
     .arc-char {
-      font-size: 27px;
+      font-size: 38px;
       font-weight: 900;
       fill: var(--green);
       stroke: #ffffff;
-      stroke-width: 4.5px;
+      stroke-width: 6px;
       paint-order: stroke fill;
       opacity: 0;
       transform-box: fill-box;
@@ -203,7 +203,7 @@
       position: relative;
       width: min(100%, 420px);
       aspect-ratio: 3 / 4;
-      max-height: 56vh;
+      max-height: 52vh;
       border-radius: 18px;
       overflow: hidden;
       background: #fff;
@@ -232,10 +232,11 @@
     .title-brand-bubble {
       display: none;
       position: absolute;
-      bottom: 42px;
-      left: 10px;
+      bottom: 30px;
+      left: 0;
       z-index: 6;
-      max-width: calc(100% - 20px);
+      width: max-content;
+      max-width: min(290px, calc(100vw - 52px));
       background: rgba(255, 255, 255, 0.96);
       border: 2.5px solid var(--accent);
       border-radius: 14px;
@@ -266,9 +267,15 @@
       word-break: break-word;
     }
 
-    .title-brand-left {
-      position: relative;
+    .title-brand-left-wrap {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
       z-index: 5;
+    }
+
+    .title-brand-left {
+      display: inline-block;
       background: rgba(31, 122, 92, 0.9);
       color: #fff;
       font-size: 11px;
@@ -279,26 +286,6 @@
       border: 1.5px solid rgba(255, 255, 255, 0.85);
       cursor: pointer;
       user-select: none;
-    }
-
-    .title-brand-left-wrap {
-      position: absolute;
-      bottom: 10px;
-      left: 10px;
-      z-index: 5;
-    }
-
-    .title-brand-left-wrap .title-brand-left {
-      position: static;
-      display: inline-block;
-    }
-
-    .title-brand-left-wrap .title-brand-bubble {
-      position: absolute;
-      bottom: 30px;
-      left: 0;
-      width: max-content;
-      max-width: min(290px, calc(100vw - 52px));
     }
 
     .title-tap-hint {
@@ -864,9 +851,9 @@
     <!-- タイトル画面 -->
     <section class="title-screen" id="titleScreen">
       <div class="title-arc-wrap" aria-label="ひらがなまーじゃん">
-        <svg class="title-arc-svg" viewBox="0 0 380 86" id="titleArcSvg">
+        <svg class="title-arc-svg" viewBox="0 0 420 138" id="titleArcSvg">
           <defs>
-            <path id="titleArcPath" d="M 28 74 Q 190 6 352 74" fill="none" />
+            <path id="titleArcPath" d="M 30 120 Q 210 12 390 120" fill="none" />
           </defs>
           <g id="titleArcChars"></g>
         </svg>
@@ -904,7 +891,7 @@
       <div class="stage">
         <div class="mahjong-stage">
           <div class="stage-frame-wrap">
-            <!-- 左右の縦書き装飾（ピンク枠の後ろに半分ほど潜り込む位置） -->
+            <!-- 左右の縦書き装飾（ピンク枠の後ろに半分ほど潜り込む配置） -->
             <div class="side-title-vertical side-title-left" aria-hidden="true">ひらがなまーじゃん</div>
             <div class="side-title-vertical side-title-right" aria-hidden="true">ひらがなまーじゃん</div>
 
@@ -1186,16 +1173,15 @@
       win: "アガリ"
     };
 
-    const POSE_KEYS = ["play", "draw", "discard", "swap", "win"];
-
     // ツモ（draw）と打牌（discard）は同じイラストグループ（discard側）を共有する
     function normalizePoseKey(pose) {
       if (pose === "draw" || pose === "discard") return "discard";
       return pose;
     }
 
-    const ACTIVE_CHAR_PRELOAD_PER_POSE = 2;
-    const MAX_CONCURRENT_PRELOADS = 2;
+    const SWAP_PRELOAD_COUNT = 12;
+    const OTHER_POSE_PRELOAD_COUNT = 6;
+    const MAX_CONCURRENT_PRELOADS = 4;
 
     const DEFAULT_CHARS = [
       {
@@ -1212,7 +1198,7 @@
         swapImg: "kiji_swap.jpg",
         winImg: "kiji_win.jpg",
         digitMode: "auto",
-        poseCounts: { play: 200, draw: 200, discard: 200, swap: 200, win: 200 },
+        poseCounts: { play: 60, draw: 60, discard: 60, swap: 60, win: 60 },
         playLines: [
           "うはははは🌟",
           "うはははw(クソデカボイス)",
@@ -1285,7 +1271,7 @@
         swapImg: "kuromi_swap.jpg",
         winImg: "kuromi_win.jpg",
         digitMode: "auto",
-        poseCounts: { play: 200, draw: 200, discard: 200, swap: 200, win: 200 },
+        poseCounts: { play: 60, draw: 60, discard: 60, swap: 60, win: 60 },
         playLines: [
           "はい！",
           "頑張ります！",
@@ -1359,7 +1345,7 @@
         swapImg: "parm_swap.jpg",
         winImg: "parm_win.jpg",
         digitMode: "auto",
-        poseCounts: { play: 200, draw: 200, discard: 200, swap: 200, win: 200 },
+        poseCounts: { play: 60, draw: 60, discard: 60, swap: 60, win: 60 },
         playLines: [
           "うわー！まじかー",
           "ちっ！",
@@ -1422,7 +1408,7 @@
         swapImg: "yoshimori_swap.jpg",
         winImg: "yoshimori_win.jpg",
         digitMode: "auto",
-        poseCounts: { play: 200, draw: 200, discard: 200, swap: 200, win: 200 },
+        poseCounts: { play: 60, draw: 60, discard: 60, swap: 60, win: 60 },
         playLines: [
           "疲れたよー",
           "ビールくれー！",
@@ -1491,7 +1477,7 @@
         swapImg: "yunomi_swap.jpg",
         winImg: "yunomi_win.jpg",
         digitMode: "auto",
-        poseCounts: { play: 200, draw: 200, discard: 200, swap: 200, win: 200 },
+        poseCounts: { play: 60, draw: 60, discard: 60, swap: 60, win: 60 },
         playLines: [
           "⋯⋯なぜここにパンツが？",
           "じっ⋯⋯(ゴミを見るような目)",
@@ -1551,12 +1537,10 @@
     let selectedIdx = null;
     let gameStarted = false;
 
-    // タイトル画面用の候補と現在表示中ソース
     let titleCandidates = [];
     let titleQueue = [];
     let currentTitleSrc = "";
 
-    // アガリセリフの位置（イラスト内の左・下からの割合）と文字サイズ
     let agariBubblePos = { leftRatio: 0.04, bottomRatio: 0.22 };
     let agariCommentFontSize = 16;
     let suppressStageTapOnce = false;
@@ -1565,6 +1549,7 @@
     const missingSrcSet = new Set();
     const confirmedSrcMap = {};
     const preloadedSrcSet = new Set();
+    const inFlightSrcSet = new Set();
 
     let preloadTaskQueue = [];
     let activePreloadWorkers = 0;
@@ -1613,7 +1598,6 @@
       return copy;
     }
 
-    // 弓なりタイトル「ひらがなまーじゃん」をSVGパス上に端から順配置してしゅわわわ再生
     function renderArcTitleAnimation() {
       const pathEl = document.getElementById("titleArcPath");
       const groupEl = document.getElementById("titleArcChars");
@@ -1624,8 +1608,8 @@
       groupEl.innerHTML = "";
 
       const totalLen = pathEl.getTotalLength();
-      const padStart = totalLen * 0.08;
-      const padEnd = totalLen * 0.92;
+      const padStart = totalLen * 0.06;
+      const padEnd = totalLen * 0.94;
       const usableLen = Math.max(10, padEnd - padStart);
       const step = charsArr.length > 1 ? usableLen / (charsArr.length - 1) : 0;
 
@@ -1648,7 +1632,6 @@
       });
     }
 
-    // リボン上の「5もじであそぼう！」くるくるアニメを再再生
     function replayRibbonKurukuru() {
       const wrap = document.getElementById("titleRibbonWrap");
       const txt = document.getElementById("titleRibbonText");
@@ -1697,10 +1680,9 @@
       if (bubble) bubble.classList.remove("open");
     }
 
-    // 全キャラクター・全ポーズ＋タイトル系の全イラスト候補を集める
     function buildTitleCandidates() {
       const list = ["title.jpg"];
-      for (let i = 1; i <= 50; i++) {
+      for (let i = 1; i <= 30; i++) {
         list.push(...formatNumberedNames("title_", i, "auto"));
       }
       const allPoses = ["play", "discard", "swap", "win"];
@@ -1728,7 +1710,14 @@
           titleQueue = shuffleArray(titleCandidates);
         }
       }
-      const next = titleQueue.shift() || "";
+
+      const readyIdx = titleQueue.findIndex((src) => preloadedSrcSet.has(src) && !missingSrcSet.has(src));
+      let next = "";
+      if (readyIdx >= 0) {
+        next = titleQueue.splice(readyIdx, 1)[0];
+      } else {
+        next = titleQueue.shift() || "";
+      }
       if (next) titleQueue.push(next);
       currentTitleSrc = next;
       return next;
@@ -1752,6 +1741,7 @@
       };
 
       addCand(currentTitleSrc);
+      for (const s of titleQueue.filter((x) => preloadedSrcSet.has(x))) addCand(s);
       for (const s of titleQueue) addCand(s);
       for (const s of shuffleArray(buildTitleCandidates())) addCand(s);
 
@@ -1812,19 +1802,20 @@
     }
 
     function startPlayPreloadDuringTitle() {
-      // 全5キャラの待機（play）画像を最優先で先行読み込み
       chars.forEach((c, idx) => {
         const queue = getOrBuildPoseQueue(c, "play");
-        const count = idx === activeCharIdx ? 4 : 2;
+        const count = idx === activeCharIdx ? 5 : 2;
         queue.slice(0, count).forEach((src) => {
           enqueuePreloadTask(c, "play", src, true);
         });
       });
 
-      // 続いて現在選択中キャラの他ポーズも軽く先読み
       const activeChar = chars[activeCharIdx];
-      ["discard", "swap", "win"].forEach((pose) => {
-        getOrBuildPoseQueue(activeChar, pose).slice(0, 1).forEach((src) => {
+      getOrBuildPoseQueue(activeChar, "swap").slice(0, SWAP_PRELOAD_COUNT).forEach((src) => {
+        enqueuePreloadTask(activeChar, "swap", src, false);
+      });
+      ["discard", "win"].forEach((pose) => {
+        getOrBuildPoseQueue(activeChar, pose).slice(0, OTHER_POSE_PRELOAD_COUNT).forEach((src) => {
           enqueuePreloadTask(activeChar, pose, src, false);
         });
       });
@@ -1923,7 +1914,7 @@
       const prefix = (charObj.filePrefix || charObj.id || "").trim();
       const maxCount = Math.max(
         0,
-        Math.min(5000, Number((charObj.poseCounts && charObj.poseCounts[p]) ?? 200))
+        Math.min(5000, Number((charObj.poseCounts && charObj.poseCounts[p]) ?? 60))
       );
       const digitMode = charObj.digitMode || "auto";
 
@@ -1946,8 +1937,8 @@
       const basePool = buildPoseCandidates(charObj, p).filter((src) => !missingSrcSet.has(src));
 
       if (!poseQueueMap[key]) {
-        const headPart = shuffleArray(basePool.slice(0, 45));
-        const tailPart = shuffleArray(basePool.slice(45));
+        const headPart = shuffleArray(basePool.slice(0, 30));
+        const tailPart = shuffleArray(basePool.slice(30));
         poseQueueMap[key] = [...headPart, ...tailPart];
       } else {
         const validSet = new Set(basePool);
@@ -1987,6 +1978,7 @@
       }
     }
 
+    // 読み込み済み画像（preloadedSrcSet）を最優先で選び、即座に表示できるようにする
     function pickNextPoseImage(charObj, pose) {
       const p = normalizePoseKey(pose);
       const queue = getOrBuildPoseQueue(charObj, p);
@@ -1994,7 +1986,7 @@
 
       const readyIdx = queue.findIndex((src) => preloadedSrcSet.has(src) && !missingSrcSet.has(src));
       let chosen;
-      if (readyIdx > 0 && readyIdx < 6) {
+      if (readyIdx >= 0) {
         chosen = queue.splice(readyIdx, 1)[0];
       } else {
         chosen = queue.shift();
@@ -2007,6 +1999,13 @@
         charObj.currentPoseSrc.discard = chosen;
         charObj.currentPoseSrc.draw = chosen;
       }
+
+      // 次の分もすぐ裏で先読みキューに入れる
+      const nextReadyOrCand = queue.find((src) => !missingSrcSet.has(src) && !preloadedSrcSet.has(src));
+      if (nextReadyOrCand) {
+        enqueuePreloadTask(charObj, p, nextReadyOrCand, true);
+      }
+
       return chosen;
     }
 
@@ -2015,7 +2014,7 @@
     }
 
     function enqueuePreloadTask(charObj, pose, src, highPriority = false) {
-      if (!src || missingSrcSet.has(src) || preloadedSrcSet.has(src)) return;
+      if (!src || missingSrcSet.has(src) || preloadedSrcSet.has(src) || inFlightSrcSet.has(src)) return;
       if (preloadTaskQueue.some((t) => t.src === src)) return;
       const p = normalizePoseKey(pose);
       const task = { charObj, pose: p, src, gen: preloadGeneration };
@@ -2031,13 +2030,15 @@
       while (activePreloadWorkers < MAX_CONCURRENT_PRELOADS && preloadTaskQueue.length > 0) {
         const task = preloadTaskQueue.shift();
         if (!task || task.gen !== preloadGeneration) continue;
-        if (missingSrcSet.has(task.src) || preloadedSrcSet.has(task.src)) continue;
+        if (missingSrcSet.has(task.src) || preloadedSrcSet.has(task.src) || inFlightSrcSet.has(task.src)) continue;
 
         activePreloadWorkers++;
+        inFlightSrcSet.add(task.src);
         const probe = new Image();
         probe.decoding = "async";
         probe.onload = () => {
           activePreloadWorkers--;
+          inFlightSrcSet.delete(task.src);
           preloadedSrcSet.add(task.src);
           markConfirmedSrc(task.charObj, task.pose, task.src);
           if (!gameStarted && task.pose === "play") {
@@ -2047,12 +2048,13 @@
         };
         probe.onerror = () => {
           activePreloadWorkers--;
+          inFlightSrcSet.delete(task.src);
           if (!task.src.startsWith("data:")) {
             removeMissingSrcFromQueue(task.charObj, task.pose, task.src);
           }
           if (task.charObj.id === chars[activeCharIdx].id) {
             const nextCand = getOrBuildPoseQueue(task.charObj, task.pose).find(
-              (s) => !missingSrcSet.has(s) && !preloadedSrcSet.has(s)
+              (s) => !missingSrcSet.has(s) && !preloadedSrcSet.has(s) && !inFlightSrcSet.has(s)
             );
             if (nextCand) {
               enqueuePreloadTask(task.charObj, task.pose, nextCand, task.pose === normalizePoseKey(currentPose));
@@ -2070,16 +2072,17 @@
     function scheduleActiveCharPriorityPreload(charObj, activePose) {
       if (!charObj) return;
       const normActive = normalizePoseKey(activePose);
-      const uniquePoses = ["play", "discard", "swap", "win"];
-      const orderedPoses = [
-        normActive,
-        ...uniquePoses.filter((p) => p !== normActive)
-      ];
-      orderedPoses.forEach((pose, idx) => {
-        const candidates = getOrBuildPoseQueue(charObj, pose);
-        const count = idx === 0 ? ACTIVE_CHAR_PRELOAD_PER_POSE + 1 : ACTIVE_CHAR_PRELOAD_PER_POSE;
-        candidates.slice(0, count).forEach((src) => {
-          enqueuePreloadTask(charObj, pose, src, idx === 0);
+
+      // swapは牌入替で頻繁に呼ばれるため優先的に多めに先読み
+      getOrBuildPoseQueue(charObj, "swap").slice(0, SWAP_PRELOAD_COUNT).forEach((src) => {
+        enqueuePreloadTask(charObj, "swap", src, normActive === "swap" || true);
+      });
+
+      // 現在ポーズと他ポーズも先読み
+      ["play", "discard", "win"].forEach((pose) => {
+        const count = pose === normActive ? SWAP_PRELOAD_COUNT : OTHER_POSE_PRELOAD_COUNT;
+        getOrBuildPoseQueue(charObj, pose).slice(0, count).forEach((src) => {
+          enqueuePreloadTask(charObj, pose, src, pose === normActive);
         });
       });
 
@@ -2117,7 +2120,12 @@
       const currentChosen = charObj.currentPoseSrc && (charObj.currentPoseSrc[p] || charObj.currentPoseSrc[pose]);
       addUnique(currentChosen);
 
-      for (const s of getOrBuildPoseQueue(charObj, p)) {
+      // まず読み込み済み（preloadedSrcSet）を先頭に並べて即表示を狙う
+      const queueList = getOrBuildPoseQueue(charObj, p);
+      for (const s of queueList) {
+        if (preloadedSrcSet.has(s)) addUnique(s);
+      }
+      for (const s of queueList) {
         addUnique(s);
       }
 
