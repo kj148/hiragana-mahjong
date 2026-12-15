@@ -272,6 +272,12 @@
       transition: transform 0.1s ease, border-color 0.1s ease, box-shadow 0.1s ease;
     }
 
+    .tiles-area .tile {
+      width: 48px;
+      height: 60px;
+      font-size: 25px;
+    }
+
     .tile.selected {
       transform: translateY(-6px);
       border-color: var(--accent);
@@ -695,7 +701,77 @@
       "究極の",
       "運命の",
       "とつぜんの",
-      "無敵の"
+      "無敵の",
+      "きじとら級",
+      "もふもふ",
+      "お紅茶ブレイク",
+      "深夜テンション",
+      "うははは",
+      "ぷぺーっと",
+      "どゃあ感満載",
+      "限界突破",
+      "神回避",
+      "まったり",
+      "きらきら",
+      "ぴかぴか",
+      "どきどき",
+      "わくわく",
+      "ふわとろ",
+      "じわじわくる",
+      "まさかの",
+      "禁断の",
+      "必殺の",
+      "ごほうび",
+      "にぎやか",
+      "はちゃめちゃ",
+      "ときめき",
+      "おすし大好き",
+      "缶ビール片手の",
+      "えだまめつまむ",
+      "王城の",
+      "ゆるふわ",
+      "ハイテンション",
+      "光速の",
+      "虹色の",
+      "月夜の",
+      "朝もやの",
+      "秘密の",
+      "とろける",
+      "しあわせ",
+      "おめでたい",
+      "激アツ",
+      "すっぴん級",
+      "うっかり",
+      "あざとい",
+      "きゅんきゅん",
+      "ぱちぱち",
+      "ほっこり",
+      "ドラマチック",
+      "ミラクル",
+      "スーパー",
+      "ウルトラ",
+      "シャイニング",
+      "クリスタル",
+      "スターライト",
+      "おてんば",
+      "おしとやか",
+      "いたずら",
+      "おねだり",
+      "ご機嫌な",
+      "豪快な",
+      "繊細な",
+      "華麗なる",
+      "優雅なる",
+      "灼熱の",
+      "氷結の",
+      "嵐を呼ぶ",
+      "風まかせの",
+      "星降る夜の",
+      "夢心地の",
+      "ちょっぴり",
+      "とびきりの",
+      "最強の",
+      "最後の"
     ];
 
     const YAKU_SUFFIXES = [
@@ -718,7 +794,57 @@
       "シンフォニー",
       "一気通貫！",
       "パレード",
-      "完全勝利！"
+      "完全勝利！",
+      "ポエム覚醒",
+      "ひらめき大爆発",
+      "ミラクルショット",
+      "ドラマ劇場",
+      "ハッピーエンド",
+      "カーニバル",
+      "フェスティバル",
+      "グランドスラム",
+      "オーバーキル",
+      "マジックショー",
+      "タイムアタック",
+      "リベンジ達成",
+      "ドリームマッチ",
+      "ワンダーランド",
+      "エモーション",
+      "メロディ",
+      "アンコール",
+      "クラマックス",
+      "ビクトリーロード",
+      "ゴールデンタイム",
+      "ティータイム",
+      "宴会芸",
+      "にゃんにゃんラッシュ",
+      "ぷぺー大行進",
+      "どゃあタイム",
+      "まったりアガリ",
+      "スナイパー",
+      "ストライク！",
+      "ホームラン！",
+      "ジャックポット",
+      "ロイヤルストレート",
+      "ダブルアップ",
+      "トリプルアクセル",
+      "アルティメット",
+      "レジェンド",
+      "オデッセイ",
+      "クロニクル",
+      "サーガ",
+      "アリア",
+      "ソナタ",
+      "カプリチオ",
+      "ノクターン",
+      "ファンファーレ",
+      "セレナーデ",
+      "ラプソディ",
+      "エクスプロージョン",
+      "ボルケーノ",
+      "オーロラ",
+      "流星群",
+      "大団円！"
     ];
 
     function generateRandomYakuName() {
@@ -736,6 +862,12 @@
     };
 
     const POSE_KEYS = ["play", "draw", "discard", "swap", "win"];
+
+    // ツモ（draw）と打牌（discard）は同じイラストグループ（discard側）を共有する
+    function normalizePoseKey(pose) {
+      if (pose === "draw" || pose === "discard") return "discard";
+      return pose;
+    }
 
     const ACTIVE_CHAR_PRELOAD_PER_POSE = 2;
     const MAX_CONCURRENT_PRELOADS = 2;
@@ -1188,7 +1320,8 @@
 
     function markConfirmedSrc(charObj, pose, src) {
       if (!src || missingSrcSet.has(src)) return;
-      const key = `${charObj.id}_${pose}`;
+      const p = normalizePoseKey(pose);
+      const key = `${charObj.id}_${p}`;
       if (!confirmedSrcMap[key]) confirmedSrcMap[key] = [];
       if (!confirmedSrcMap[key].includes(src)) {
         confirmedSrcMap[key].push(src);
@@ -1196,6 +1329,7 @@
     }
 
     function buildPoseCandidates(charObj, pose) {
+      const p = normalizePoseKey(pose);
       const list = [];
       const addIfValid = (src) => {
         if (src && !missingSrcSet.has(src) && !list.includes(src)) {
@@ -1203,10 +1337,10 @@
         }
       };
 
-      addIfValid(charObj[`${pose}Img`]);
+      addIfValid(charObj[`${p}Img`]);
 
-      const customArr = charObj.customPoseImgs && Array.isArray(charObj.customPoseImgs[pose])
-        ? charObj.customPoseImgs[pose]
+      const customArr = charObj.customPoseImgs && Array.isArray(charObj.customPoseImgs[p])
+        ? charObj.customPoseImgs[p]
         : [];
       for (const item of customArr) {
         addIfValid(item);
@@ -1215,12 +1349,12 @@
       const prefix = (charObj.filePrefix || charObj.id || "").trim();
       const maxCount = Math.max(
         0,
-        Math.min(5000, Number((charObj.poseCounts && charObj.poseCounts[pose]) ?? 200))
+        Math.min(5000, Number((charObj.poseCounts && charObj.poseCounts[p]) ?? 200))
       );
       const digitMode = charObj.digitMode || "auto";
 
       if (prefix && maxCount > 0) {
-        const posePrefix = `${prefix}_${pose}_`;
+        const posePrefix = `${prefix}_${p}_`;
         for (let i = 1; i <= maxCount; i++) {
           const names = formatNumberedNames(posePrefix, i, digitMode);
           for (const fname of names) {
@@ -1233,8 +1367,9 @@
     }
 
     function getOrBuildPoseQueue(charObj, pose) {
-      const key = `${charObj.id}_${pose}`;
-      const basePool = buildPoseCandidates(charObj, pose).filter((src) => !missingSrcSet.has(src));
+      const p = normalizePoseKey(pose);
+      const key = `${charObj.id}_${p}`;
+      const basePool = buildPoseCandidates(charObj, p).filter((src) => !missingSrcSet.has(src));
 
       if (!poseQueueMap[key]) {
         const headPart = shuffleArray(basePool.slice(0, 45));
@@ -1260,8 +1395,9 @@
 
     function rotateUsedSrcToBack(charObj, pose, usedSrc) {
       if (!usedSrc || missingSrcSet.has(usedSrc)) return;
-      const key = `${charObj.id}_${pose}`;
-      const queue = getOrBuildPoseQueue(charObj, pose);
+      const p = normalizePoseKey(pose);
+      const key = `${charObj.id}_${p}`;
+      const queue = getOrBuildPoseQueue(charObj, p);
       const filtered = queue.filter((src) => src !== usedSrc);
       filtered.push(usedSrc);
       poseQueueMap[key] = filtered;
@@ -1270,14 +1406,16 @@
     function removeMissingSrcFromQueue(charObj, pose, badSrc) {
       if (!badSrc) return;
       missingSrcSet.add(badSrc);
-      const key = `${charObj.id}_${pose}`;
+      const p = normalizePoseKey(pose);
+      const key = `${charObj.id}_${p}`;
       if (poseQueueMap[key]) {
         poseQueueMap[key] = poseQueueMap[key].filter((src) => src !== badSrc);
       }
     }
 
     function pickNextPoseImage(charObj, pose) {
-      const queue = getOrBuildPoseQueue(charObj, pose);
+      const p = normalizePoseKey(pose);
+      const queue = getOrBuildPoseQueue(charObj, p);
       if (!queue.length) return "";
 
       const readyIdx = queue.findIndex((src) => preloadedSrcSet.has(src) && !missingSrcSet.has(src));
@@ -1290,7 +1428,11 @@
       queue.push(chosen);
 
       if (!charObj.currentPoseSrc) charObj.currentPoseSrc = {};
-      charObj.currentPoseSrc[pose] = chosen;
+      charObj.currentPoseSrc[p] = chosen;
+      if (pose === "draw" || pose === "discard") {
+        charObj.currentPoseSrc.discard = chosen;
+        charObj.currentPoseSrc.draw = chosen;
+      }
       return chosen;
     }
 
@@ -1301,7 +1443,8 @@
     function enqueuePreloadTask(charObj, pose, src, highPriority = false) {
       if (!src || missingSrcSet.has(src) || preloadedSrcSet.has(src)) return;
       if (preloadTaskQueue.some((t) => t.src === src)) return;
-      const task = { charObj, pose, src, gen: preloadGeneration };
+      const p = normalizePoseKey(pose);
+      const task = { charObj, pose: p, src, gen: preloadGeneration };
       if (highPriority) {
         preloadTaskQueue.unshift(task);
       } else {
@@ -1335,7 +1478,7 @@
               (s) => !missingSrcSet.has(s) && !preloadedSrcSet.has(s)
             );
             if (nextCand) {
-              enqueuePreloadTask(task.charObj, task.pose, nextCand, task.pose === currentPose);
+              enqueuePreloadTask(task.charObj, task.pose, nextCand, task.pose === normalizePoseKey(currentPose));
             }
           }
           pumpPreloadQueue();
@@ -1346,9 +1489,11 @@
 
     function scheduleActiveCharPriorityPreload(charObj, activePose) {
       if (!charObj) return;
+      const normActive = normalizePoseKey(activePose);
+      const uniquePoses = ["play", "discard", "swap", "win"];
       const orderedPoses = [
-        activePose,
-        ...POSE_KEYS.filter((p) => p !== activePose)
+        normActive,
+        ...uniquePoses.filter((p) => p !== normActive)
       ];
       orderedPoses.forEach((pose, idx) => {
         const candidates = getOrBuildPoseQueue(charObj, pose);
@@ -1378,6 +1523,7 @@
     }
 
     function renderAvatarElement(container, charObj, pose, showBadge = false, isMainStage = false) {
+      const p = normalizePoseKey(pose);
       const candidates = [];
       const seen = new Set();
 
@@ -1388,14 +1534,14 @@
         }
       };
 
-      const currentChosen = charObj.currentPoseSrc && charObj.currentPoseSrc[pose];
+      const currentChosen = charObj.currentPoseSrc && (charObj.currentPoseSrc[p] || charObj.currentPoseSrc[pose]);
       addUnique(currentChosen);
 
-      for (const s of getOrBuildPoseQueue(charObj, pose)) {
+      for (const s of getOrBuildPoseQueue(charObj, p)) {
         addUnique(s);
       }
 
-      if (pose !== "play") {
+      if (p !== "play") {
         if (charObj.currentPoseSrc && charObj.currentPoseSrc.play) {
           addUnique(charObj.currentPoseSrc.play);
         }
@@ -1404,7 +1550,7 @@
         }
       }
 
-      const fallbackEmoji = pose === "win" ? charObj.emojiWin : charObj.emojiPlay;
+      const fallbackEmoji = p === "win" ? charObj.emojiWin : charObj.emojiPlay;
 
       const bubbleEl = container.querySelector("#speechBubble");
       const handEl = container.querySelector("#handArea");
@@ -1431,7 +1577,7 @@
         img.onerror = () => {
           const failedSrc = candidates[attempt];
           if (failedSrc && !failedSrc.startsWith("data:")) {
-            removeMissingSrcFromQueue(charObj, pose, failedSrc);
+            removeMissingSrcFromQueue(charObj, p, failedSrc);
           }
           attempt++;
           if (attempt < candidates.length) {
@@ -1448,10 +1594,14 @@
         img.onload = () => {
           const loadedSrc = candidates[attempt];
           preloadedSrcSet.add(loadedSrc);
-          markConfirmedSrc(charObj, pose, loadedSrc);
+          markConfirmedSrc(charObj, p, loadedSrc);
           if (!charObj.currentPoseSrc) charObj.currentPoseSrc = {};
-          charObj.currentPoseSrc[pose] = loadedSrc;
-          rotateUsedSrcToBack(charObj, pose, loadedSrc);
+          charObj.currentPoseSrc[p] = loadedSrc;
+          if (p === "discard") {
+            charObj.currentPoseSrc.discard = loadedSrc;
+            charObj.currentPoseSrc.draw = loadedSrc;
+          }
+          rotateUsedSrcToBack(charObj, p, loadedSrc);
           if (container.classList.contains("chara-frame")) {
             syncFrameWidthToImage(container, img, 495);
           } else if (container.classList.contains("agari-hero-stage")) {
@@ -1459,7 +1609,7 @@
             applyAgariBubbleStyle();
           }
           if (isMainStage) {
-            scheduleActiveCharPriorityPreload(charObj, pose);
+            scheduleActiveCharPriorityPreload(charObj, p);
           }
         };
         container.appendChild(img);
@@ -1565,7 +1715,6 @@
       openAgari();
     }
 
-    // セリフの位置と文字サイズを反映
     function applyAgariBubbleStyle() {
       const stage = document.getElementById("agariHeroStage");
       const bubble = document.getElementById("agariComment");
@@ -1615,7 +1764,6 @@
       applyAgariBubbleStyle();
     }
 
-    // 指・マウスでのドラッグ移動
     (function setupBubbleDrag() {
       const stage = document.getElementById("agariHeroStage");
       const bubble = document.getElementById("agariComment");
