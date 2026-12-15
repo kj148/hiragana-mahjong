@@ -58,6 +58,297 @@
 
     button:active { transform: scale(0.97); }
 
+    /* タイトル画面 */
+    .title-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: var(--green-soft);
+      border: 2px solid #b9decb;
+      border-radius: 18px;
+      padding: 14px 12px 18px;
+      min-height: calc(100vh - 16px);
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .title-screen.hidden {
+      display: none;
+    }
+
+    /* 弓なり「ひらがなまーじゃん」SVG */
+    .title-arc-wrap {
+      width: min(100%, 400px);
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: -10px;
+    }
+
+    .title-arc-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .arc-char {
+      font-size: 27px;
+      font-weight: 900;
+      fill: var(--green);
+      stroke: #ffffff;
+      stroke-width: 4.5px;
+      paint-order: stroke fill;
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: shuwawaIn 0.55s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+    }
+
+    @keyframes shuwawaIn {
+      0% {
+        opacity: 0;
+        transform: translateX(-18px) translateY(10px) scale(0.55);
+        filter: blur(4px);
+      }
+      65% {
+        opacity: 1;
+        transform: translateX(3px) translateY(-2px) scale(1.12);
+        filter: blur(0px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) translateY(0) scale(1);
+        filter: blur(0px);
+      }
+    }
+
+    /* リボン上の「5もじであそぼう！」がくるくる */
+    .title-ribbon-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 22px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff7aa2, var(--accent), #ff7aa2);
+      border: 2px solid #fff;
+      box-shadow: 0 4px 12px rgba(217, 78, 122, 0.28);
+      animation: ribbonSpin 0.9s cubic-bezier(0.25, 1.25, 0.4, 1) 0.25s both;
+    }
+
+    .title-ribbon-wrap::before,
+    .title-ribbon-wrap::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 12px;
+      height: 20px;
+      background: #c43b67;
+      z-index: -1;
+    }
+
+    .title-ribbon-wrap::before {
+      left: -8px;
+      clip-path: polygon(0 0, 100% 18%, 100% 82%, 0 100%, 28% 50%);
+    }
+
+    .title-ribbon-wrap::after {
+      right: -8px;
+      clip-path: polygon(100% 0, 0 18%, 0 82%, 100% 100%, 72% 50%);
+    }
+
+    .title-ribbon-text {
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      white-space: nowrap;
+      display: inline-block;
+      animation: textKurukuru 1.05s ease-out 0.3s both;
+    }
+
+    @keyframes ribbonSpin {
+      0% {
+        opacity: 0;
+        transform: rotate(-360deg) scale(0.4);
+      }
+      75% {
+        opacity: 1;
+        transform: rotate(12deg) scale(1.06);
+      }
+      100% {
+        opacity: 1;
+        transform: rotate(0deg) scale(1);
+      }
+    }
+
+    @keyframes textKurukuru {
+      0% {
+        transform: rotateY(0deg) scale(0.8);
+      }
+      50% {
+        transform: rotateY(180deg) scale(1.12);
+      }
+      100% {
+        transform: rotateY(360deg) scale(1);
+      }
+    }
+
+    .title-art-card {
+      position: relative;
+      width: min(100%, 420px);
+      aspect-ratio: 3 / 4;
+      max-height: 56vh;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #fff;
+      border: 4px solid var(--accent);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .title-art-card > img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+    }
+
+    .title-art-card > .title-emoji-fallback {
+      font-size: 92px;
+      line-height: 1.2;
+    }
+
+    /* 「きじにゃーGAMEs」クリック時に出る吹き出し */
+    .title-brand-bubble {
+      display: none;
+      position: absolute;
+      bottom: 42px;
+      left: 10px;
+      z-index: 6;
+      max-width: calc(100% - 20px);
+      background: rgba(255, 255, 255, 0.96);
+      border: 2.5px solid var(--accent);
+      border-radius: 14px;
+      padding: 6px 11px;
+      text-align: left;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      backdrop-filter: blur(3px);
+      cursor: pointer;
+    }
+
+    .title-brand-bubble.open {
+      display: block;
+    }
+
+    .title-brand-bubble-name {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.2;
+      margin-bottom: 2px;
+    }
+
+    .title-brand-bubble-text {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .title-brand-left {
+      position: relative;
+      z-index: 5;
+      background: rgba(31, 122, 92, 0.9);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .title-brand-left-wrap {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      z-index: 5;
+    }
+
+    .title-brand-left-wrap .title-brand-left {
+      position: static;
+      display: inline-block;
+    }
+
+    .title-brand-left-wrap .title-brand-bubble {
+      position: absolute;
+      bottom: 30px;
+      left: 0;
+      width: max-content;
+      max-width: min(290px, calc(100vw - 52px));
+    }
+
+    .title-tap-hint {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      z-index: 4;
+      background: rgba(34, 34, 34, 0.72);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .title-start-btn {
+      width: min(100%, 340px);
+      padding: 13px 24px;
+      border-radius: 999px;
+      border: 3px solid #fff;
+      background: linear-gradient(90deg, var(--accent), #e6648c);
+      color: #fff;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      box-shadow: 0 6px 16px rgba(217, 78, 122, 0.35);
+      animation: startPulseStretch 2.1s ease-in-out infinite;
+    }
+
+    .title-start-btn:active {
+      animation: none;
+      transform: scale(0.96);
+    }
+
+    @keyframes startPulseStretch {
+      0%, 100% {
+        transform: scaleX(1) scaleY(1);
+      }
+      50% {
+        transform: scaleX(1.045) scaleY(0.955);
+      }
+    }
+
+    .title-preload-status {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
     /* キャラ切り替えバー */
     .char-bar {
       display: grid;
@@ -570,8 +861,42 @@
 </head>
 <body>
   <div class="app">
+    <!-- タイトル画面 -->
+    <section class="title-screen" id="titleScreen">
+      <div class="title-arc-wrap" aria-label="ひらがなまーじゃん">
+        <svg class="title-arc-svg" viewBox="0 0 380 86" id="titleArcSvg">
+          <defs>
+            <path id="titleArcPath" d="M 28 74 Q 190 6 352 74" fill="none" />
+          </defs>
+          <g id="titleArcChars"></g>
+        </svg>
+      </div>
+
+      <div class="title-ribbon-wrap" id="titleRibbonWrap">
+        <span class="title-ribbon-text" id="titleRibbonText">5もじであそぼう！</span>
+      </div>
+
+      <div class="title-art-card" id="titleArtCard" title="タップでタイトルイラスト変更">
+        <span class="title-emoji-fallback">🀄</span>
+        <div class="title-brand-left-wrap" onclick="event.stopPropagation()">
+          <div class="title-brand-bubble" id="titleBrandBubble" onclick="onTitleBrandClick(event)">
+            <div class="title-brand-bubble-name" id="titleBrandSpeaker">きじとらーちゃん</div>
+            <div class="title-brand-bubble-text" id="titleBrandSpeech"></div>
+          </div>
+          <span class="title-brand-left" id="titleBrandBtn" onclick="onTitleBrandClick(event)">きじにゃーGAMEs</span>
+        </div>
+        <span class="title-tap-hint">タップでイラスト変更</span>
+      </div>
+
+      <button type="button" class="title-start-btn" id="startGameBtn" onclick="startFromTitle()">
+        すたーと
+      </button>
+
+      <div class="title-preload-status" id="titlePreloadStatus">待機イラストを先読み中…</div>
+    </section>
+
     <!-- 対局メイン画面 -->
-    <div id="gameScreen">
+    <div id="gameScreen" style="display: none;">
       <!-- 5キャラ切り替え -->
       <div class="char-bar" id="charBar"></div>
 
@@ -579,7 +904,7 @@
       <div class="stage">
         <div class="mahjong-stage">
           <div class="stage-frame-wrap">
-            <!-- 左右の縦書き装飾（ピンク枠の後ろに半分ほど隠れる位置） -->
+            <!-- 左右の縦書き装飾（ピンク枠の後ろに半分ほど潜り込む位置） -->
             <div class="side-title-vertical side-title-left" aria-hidden="true">ひらがなまーじゃん</div>
             <div class="side-title-vertical side-title-right" aria-hidden="true">ひらがなまーじゃん</div>
 
@@ -1224,6 +1549,12 @@
     let wall = [];
     let hand = [];
     let selectedIdx = null;
+    let gameStarted = false;
+
+    // タイトル画面用の候補と現在表示中ソース
+    let titleCandidates = [];
+    let titleQueue = [];
+    let currentTitleSrc = "";
 
     // アガリセリフの位置（イラスト内の左・下からの割合）と文字サイズ
     let agariBubblePos = { leftRatio: 0.04, bottomRatio: 0.22 };
@@ -1280,6 +1611,249 @@
         [copy[i], copy[j]] = [copy[j], copy[i]];
       }
       return copy;
+    }
+
+    // 弓なりタイトル「ひらがなまーじゃん」をSVGパス上に端から順配置してしゅわわわ再生
+    function renderArcTitleAnimation() {
+      const pathEl = document.getElementById("titleArcPath");
+      const groupEl = document.getElementById("titleArcChars");
+      if (!pathEl || !groupEl || typeof pathEl.getTotalLength !== "function") return;
+
+      const text = "ひらがなまーじゃん";
+      const charsArr = [...text];
+      groupEl.innerHTML = "";
+
+      const totalLen = pathEl.getTotalLength();
+      const padStart = totalLen * 0.08;
+      const padEnd = totalLen * 0.92;
+      const usableLen = Math.max(10, padEnd - padStart);
+      const step = charsArr.length > 1 ? usableLen / (charsArr.length - 1) : 0;
+
+      charsArr.forEach((ch, idx) => {
+        const dist = padStart + step * idx;
+        const pt = pathEl.getPointAtLength(dist);
+        const ptNext = pathEl.getPointAtLength(Math.min(totalLen, dist + 1));
+        const angleDeg = (Math.atan2(ptNext.y - pt.y, ptNext.x - pt.x) * 180) / Math.PI;
+
+        const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        t.setAttribute("x", pt.x.toFixed(1));
+        t.setAttribute("y", pt.y.toFixed(1));
+        t.setAttribute("text-anchor", "middle");
+        t.setAttribute("dominant-baseline", "central");
+        t.setAttribute("transform", `rotate(${angleDeg.toFixed(1)} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);
+        t.setAttribute("class", "arc-char");
+        t.style.animationDelay = `${idx * 0.055}s`;
+        t.textContent = ch;
+        groupEl.appendChild(t);
+      });
+    }
+
+    // リボン上の「5もじであそぼう！」くるくるアニメを再再生
+    function replayRibbonKurukuru() {
+      const wrap = document.getElementById("titleRibbonWrap");
+      const txt = document.getElementById("titleRibbonText");
+      if (!wrap || !txt) return;
+
+      wrap.style.animation = "none";
+      txt.style.animation = "none";
+      void wrap.offsetWidth;
+      void txt.offsetWidth;
+      wrap.style.animation = "";
+      txt.style.animation = "";
+    }
+
+    function playTitleIntroAnimations() {
+      renderArcTitleAnimation();
+      replayRibbonKurukuru();
+    }
+
+    function pickRandomKijitoraLine() {
+      const kiji = chars.find((c) => c.id === "kijitora") || chars[0];
+      const pool = [
+        ...(Array.isArray(kiji?.playLines) ? kiji.playLines : []),
+        ...(Array.isArray(kiji?.winLines) ? kiji.winLines : [])
+      ];
+      if (!pool.length) return "うはははは🌟";
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function onTitleBrandClick(e) {
+      if (e) e.stopPropagation();
+      const bubble = document.getElementById("titleBrandBubble");
+      const speakerEl = document.getElementById("titleBrandSpeaker");
+      const speechEl = document.getElementById("titleBrandSpeech");
+      if (!bubble || !speechEl) return;
+
+      const kiji = chars.find((c) => c.id === "kijitora") || chars[0];
+      if (speakerEl && kiji?.name) {
+        speakerEl.textContent = kiji.name;
+      }
+      speechEl.textContent = pickRandomKijitoraLine();
+      bubble.classList.add("open");
+    }
+
+    function hideTitleBrandBubble() {
+      const bubble = document.getElementById("titleBrandBubble");
+      if (bubble) bubble.classList.remove("open");
+    }
+
+    // 全キャラクター・全ポーズ＋タイトル系の全イラスト候補を集める
+    function buildTitleCandidates() {
+      const list = ["title.jpg"];
+      for (let i = 1; i <= 50; i++) {
+        list.push(...formatNumberedNames("title_", i, "auto"));
+      }
+      const allPoses = ["play", "discard", "swap", "win"];
+      chars.forEach((c) => {
+        allPoses.forEach((pose) => {
+          list.push(...buildPoseCandidates(c, pose));
+        });
+      });
+      return [...new Set(list)].filter((src) => !missingSrcSet.has(src));
+    }
+
+    function pickNextTitleImage() {
+      titleCandidates = buildTitleCandidates();
+      if (!titleQueue.length) {
+        titleQueue = shuffleArray(titleCandidates);
+      } else {
+        const validSet = new Set(titleCandidates);
+        titleQueue = titleQueue.filter((src) => validSet.has(src) && !missingSrcSet.has(src));
+        const existingSet = new Set(titleQueue);
+        const newlyAdded = titleCandidates.filter((src) => !existingSet.has(src));
+        if (newlyAdded.length > 0) {
+          titleQueue.push(...shuffleArray(newlyAdded));
+        }
+        if (!titleQueue.length && titleCandidates.length) {
+          titleQueue = shuffleArray(titleCandidates);
+        }
+      }
+      const next = titleQueue.shift() || "";
+      if (next) titleQueue.push(next);
+      currentTitleSrc = next;
+      return next;
+    }
+
+    function renderTitleArt() {
+      const card = document.getElementById("titleArtCard");
+      if (!card) return;
+      const brandWrap = card.querySelector(".title-brand-left-wrap");
+      const fallbackEmoji = chars[Math.floor(Math.random() * chars.length)]?.emojiPlay || "🀄";
+
+      card.querySelectorAll("img, .title-emoji-fallback").forEach((el) => el.remove());
+
+      const pool = [];
+      const seen = new Set();
+      const addCand = (src) => {
+        if (src && !missingSrcSet.has(src) && !seen.has(src)) {
+          seen.add(src);
+          pool.push(src);
+        }
+      };
+
+      addCand(currentTitleSrc);
+      for (const s of titleQueue) addCand(s);
+      for (const s of shuffleArray(buildTitleCandidates())) addCand(s);
+
+      if (!pool.length) {
+        const span = document.createElement("span");
+        span.className = "title-emoji-fallback";
+        span.textContent = fallbackEmoji;
+        card.insertBefore(span, brandWrap);
+        return;
+      }
+
+      let attempt = 0;
+      const img = document.createElement("img");
+      img.decoding = "async";
+      img.fetchPriority = "high";
+      img.src = pool[0];
+      img.alt = "ひらがな麻雀 タイトルイラスト";
+      img.onerror = () => {
+        const bad = pool[attempt];
+        if (bad && !bad.startsWith("data:")) {
+          missingSrcSet.add(bad);
+          titleQueue = titleQueue.filter((s) => s !== bad);
+        }
+        attempt++;
+        if (attempt < pool.length) {
+          img.src = pool[attempt];
+        } else {
+          img.remove();
+          const span = document.createElement("span");
+          span.className = "title-emoji-fallback";
+          span.textContent = fallbackEmoji;
+          card.insertBefore(span, brandWrap);
+        }
+      };
+      img.onload = () => {
+        const loaded = pool[attempt];
+        preloadedSrcSet.add(loaded);
+        currentTitleSrc = loaded;
+      };
+      card.insertBefore(img, brandWrap);
+    }
+
+    function updateTitlePreloadStatus() {
+      const statusEl = document.getElementById("titlePreloadStatus");
+      if (!statusEl) return;
+      let playReadyCount = 0;
+      chars.forEach((c) => {
+        const firstPlay = c.playImg || getOrBuildPoseQueue(c, "play")[0];
+        if (firstPlay && preloadedSrcSet.has(firstPlay)) {
+          playReadyCount++;
+        }
+      });
+      if (playReadyCount >= chars.length) {
+        statusEl.textContent = "待機イラスト準備OK！「すたーと」で対局開始";
+      } else {
+        statusEl.textContent = `待機イラスト先読み中（${playReadyCount}/${chars.length}キャラ完了）`;
+      }
+    }
+
+    function startPlayPreloadDuringTitle() {
+      // 全5キャラの待機（play）画像を最優先で先行読み込み
+      chars.forEach((c, idx) => {
+        const queue = getOrBuildPoseQueue(c, "play");
+        const count = idx === activeCharIdx ? 4 : 2;
+        queue.slice(0, count).forEach((src) => {
+          enqueuePreloadTask(c, "play", src, true);
+        });
+      });
+
+      // 続いて現在選択中キャラの他ポーズも軽く先読み
+      const activeChar = chars[activeCharIdx];
+      ["discard", "swap", "win"].forEach((pose) => {
+        getOrBuildPoseQueue(activeChar, pose).slice(0, 1).forEach((src) => {
+          enqueuePreloadTask(activeChar, pose, src, false);
+        });
+      });
+
+      updateTitlePreloadStatus();
+    }
+
+    function openTitleScreen() {
+      gameStarted = false;
+      hideTitleBrandBubble();
+      document.body.classList.remove("ss-mode");
+      document.getElementById("agariScreen").classList.remove("open");
+      document.getElementById("gameScreen").style.display = "none";
+      document.getElementById("titleScreen").classList.remove("hidden");
+      pickNextTitleImage();
+      renderTitleArt();
+      playTitleIntroAnimations();
+      startPlayPreloadDuringTitle();
+      window.scrollTo(0, 0);
+    }
+
+    function startFromTitle() {
+      gameStarted = true;
+      hideTitleBrandBubble();
+      document.getElementById("titleScreen").classList.add("hidden");
+      document.getElementById("agariScreen").classList.remove("open");
+      document.getElementById("gameScreen").style.display = "block";
+      resetGame();
+      window.scrollTo(0, 0);
     }
 
     function resetGame() {
@@ -1466,6 +2040,9 @@
           activePreloadWorkers--;
           preloadedSrcSet.add(task.src);
           markConfirmedSrc(task.charObj, task.pose, task.src);
+          if (!gameStarted && task.pose === "play") {
+            updateTitlePreloadStatus();
+          }
           pumpPreloadQueue();
         };
         probe.onerror = () => {
@@ -1480,6 +2057,9 @@
             if (nextCand) {
               enqueuePreloadTask(task.charObj, task.pose, nextCand, task.pose === normalizePoseKey(currentPose));
             }
+          }
+          if (!gameStarted && task.pose === "play") {
+            updateTitlePreloadStatus();
           }
           pumpPreloadQueue();
         };
@@ -1920,6 +2500,12 @@
       renderAvatarElement(document.getElementById("activeAvatar"), chars[activeCharIdx], currentPose, true, true);
     };
 
+    document.getElementById("titleArtCard").onclick = () => {
+      pickNextTitleImage();
+      renderTitleArt();
+      playTitleIntroAnimations();
+    };
+
     function renderAll() {
       renderAvatarElement(document.getElementById("activeAvatar"), chars[activeCharIdx], currentPose, true, true);
       renderCharBar();
@@ -1927,7 +2513,8 @@
       renderHand();
     }
 
-    resetGame();
+    // 起動時はまずタイトル画面を表示し、プレイヤーが「すたーと」を押すまで待機イラストを先行読み込み
+    openTitleScreen();
   </script>
 </body>
 </html>
