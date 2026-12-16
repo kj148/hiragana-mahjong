@@ -1121,7 +1121,7 @@
         swapImg: "parm/parm_swap.jpg",
         winImg: "parm/parm_win.jpg",
         digitMode: "auto",
-        poseCounts: { play: 220, draw: 220, discard: 220, swap: 220, win: 220 },
+        poseCounts: { play: 220, draw: 30, discard: 30, swap: 220, win: 220 },
         playLines: [
           "うわー！まじかー", "ちっ！", "きゃーこれー🌟", "いくよー！",
           "おっと？！", "にゃー！", "がおぴー！", "プシュ！！缶ビール最高ー🌟",
@@ -1535,11 +1535,19 @@
     }
 
     function formatNumberedNames(basePrefix, num, digitMode) {
+      const n1 = String(num);
       const n2 = String(num).padStart(2, "0");
       const n3 = String(num).padStart(3, "0");
+
+      if (digitMode === "1") return [`${basePrefix}${n1}.jpg`];
       if (digitMode === "2") return [`${basePrefix}${n2}.jpg`];
       if (digitMode === "3") return [`${basePrefix}${n3}.jpg`];
-      return n2 === n3 ? [`${basePrefix}${n2}.jpg`] : [`${basePrefix}${n2}.jpg`, `${basePrefix}${n3}.jpg`];
+
+      const list = [];
+      if (num < 10) list.push(`${basePrefix}${n1}.jpg`);
+      if (!list.includes(`${basePrefix}${n2}.jpg`)) list.push(`${basePrefix}${n2}.jpg`);
+      if (!list.includes(`${basePrefix}${n3}.jpg`)) list.push(`${basePrefix}${n3}.jpg`);
+      return list;
     }
 
     function markConfirmedSrc(charObj, pose, src) {
@@ -1620,9 +1628,19 @@
       const basePool = buildPoseCandidates(charObj, p).filter((src) => !missingSrcSet.has(src));
 
       if (!poseQueueMap[key]) {
-        const headPart = shuffleArray(basePool.slice(0, 40));
-        const tailPart = shuffleArray(basePool.slice(40));
-        poseQueueMap[key] = [...headPart, ...tailPart];
+        if (p === "discard") {
+          const priority = basePool.filter(
+            (src) =>
+              /_discard\.jpg$/i.test(src) ||
+              /_discard_([1-9]|0[1-9]|1[0-9]|20|00[1-9]|01[0-9]|020)\.jpg$/i.test(src)
+          );
+          const rest = basePool.filter((src) => !priority.includes(src));
+          poseQueueMap[key] = [...shuffleArray(priority), ...shuffleArray(rest)];
+        } else {
+          const headPart = shuffleArray(basePool.slice(0, 40));
+          const tailPart = shuffleArray(basePool.slice(40));
+          poseQueueMap[key] = [...headPart, ...tailPart];
+        }
       } else {
         const validSet = new Set(basePool);
         poseQueueMap[key] = poseQueueMap[key].filter((src) => validSet.has(src));
@@ -1630,7 +1648,7 @@
         const existingSet = new Set(poseQueueMap[key]);
         const newlyAdded = basePool.filter((src) => !existingSet.has(src));
         if (newlyAdded.length > 0) {
-          poseQueueMap[key].push(...shuffleArray(newlyAdded));
+          poseQueueMap[key].unshift(...shuffleArray(newlyAdded));
         }
 
         if (poseQueueMap[key].length === 0 && basePool.length > 0) {
